@@ -90,10 +90,11 @@ class Refresher:
         self.host_requests: Dict[Tuple[str, str], int] = {}
         self.last_request: Dict[str, datetime] = {}
         self.graph_requests = 0
+        self.fetches: List[dict] = []  # the report's `fetches`: every request of the graph, in the order made
         self.skipped: List[Tuple[str, str, str]] = []
 
     # -- one request -------------------------------------------------------------------------------------
-    def _request(self, host: Host, url: str) -> Response:
+    def _request(self, host: Host, url: str, kind: str) -> Response:
         if self.run_requests >= self.policy.max_requests:
             raise CapReached("run")
         if self.host_requests.get((host.host, host.vendor), 0) >= host.max_requests:
@@ -111,8 +112,13 @@ class Refresher:
         self.graph_requests += 1
         self.host_requests[(host.host, host.vendor)] = self.host_requests.get((host.host, host.vendor), 0) + 1
         headers = {"User-Agent": self.policy.user_agent, "Accept": "text/html, text/plain, text/markdown, */*;q=0.1"}
+        fetch = {"url": url, "kind": kind, "bytes": 0, "redirects": [], "startedAt": stamp(self.clock.now())}
+        self.fetches.append(fetch)  # a redirect hop is a request of its own here, so requests == len(fetches)
         try:
-            return self.transport.get(url, headers, host.timeout_seconds, host.max_bytes)
+            resp = self.transport.get(url, headers, host.timeout_seconds, host.max_bytes)
+            fetch["httpStatus"] = resp.status
+            fetch["bytes"] = len(resp.body)
+            return resp
         finally:
             self.last_request[host.host] = self.clock.now()
 
@@ -136,7 +142,7 @@ class Refresher:
         url, at_host = f"https://{host.host}/robots.txt", host
         for _hop in range(MAX_HOPS + 1):
             try:
-                resp = self._request(at_host, url)
+                resp = self._request(at_host, url, "robots")
             except TransportError as err:
                 rec = {"host": host.host, "fetchedAt": stamp(self.clock.now()), "verdict": "unreachable"}
                 return rec, None, f"robots.txt of {host.host} could not be read: {err}"
@@ -178,7 +184,7 @@ class Refresher:
             retried = False
             while True:
                 try:
-                    resp = self._request(host, url)
+                    resp = self._request(host, url, "page")
                 except TransportError as err:
                     return Page(stamp(self.clock.now()), reason=f"unreachable: {err}")
                 at = stamp(self.clock.now())
@@ -250,6 +256,7 @@ class Refresher:
                       run_url: str) -> dict:
         """One report for these nodes: the graph's run, or one work unit's share of it."""
         self.graph_requests = 0
+        self.fetches = []
         self.skipped: List[Tuple[str, str, str]] = []  # (graph, node, reason): facts left out of the report
         started = self.clock.now()
         today: date = started.date()
@@ -303,7 +310,7 @@ class Refresher:
         report: dict = {
             "schemaVersion": 1, "graph": graph, "commit": commit,
             "run": {"id": run_id, "url": run_url, "startedAt": stamp(started), "finishedAt": ""},
-            "requests": 0, "robots": robots, "results": [],
+            "requests": 0, "fetches": self.fetches, "robots": robots, "results": [],
         }
         if aborts:
             report["aborted"] = {"reason": ("blocked: " + "; ".join(aborts))[:300]}

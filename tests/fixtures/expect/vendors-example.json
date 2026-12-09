@@ -9,6 +9,56 @@
     "finishedAt": "2026-10-31T12:00:07Z"
   },
   "requests": 6,
+  "fetches": [
+    {
+      "url": "https://docs.example.com/robots.txt",
+      "kind": "robots",
+      "bytes": 74,
+      "redirects": [],
+      "startedAt": "2026-10-31T12:00:00Z",
+      "httpStatus": 200
+    },
+    {
+      "url": "https://help.example.com/robots.txt",
+      "kind": "robots",
+      "bytes": 9,
+      "redirects": [],
+      "startedAt": "2026-10-31T12:00:00Z",
+      "httpStatus": 404
+    },
+    {
+      "url": "https://docs.example.com/limits",
+      "kind": "page",
+      "bytes": 370,
+      "redirects": [],
+      "startedAt": "2026-10-31T12:00:02Z",
+      "httpStatus": 200
+    },
+    {
+      "url": "https://docs.example.com/plans",
+      "kind": "page",
+      "bytes": 166,
+      "redirects": [],
+      "startedAt": "2026-10-31T12:00:04Z",
+      "httpStatus": 200
+    },
+    {
+      "url": "https://docs.example.com/pricing",
+      "kind": "page",
+      "bytes": 0,
+      "redirects": [],
+      "startedAt": "2026-10-31T12:00:06Z",
+      "httpStatus": 503
+    },
+    {
+      "url": "https://help.example.com/support.txt",
+      "kind": "page",
+      "bytes": 51,
+      "redirects": [],
+      "startedAt": "2026-10-31T12:00:07Z",
+      "httpStatus": 200
+    }
+  ],
   "robots": [
     {
       "host": "docs.example.com",
