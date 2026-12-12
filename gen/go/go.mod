@@ -3,6 +3,6 @@ module github.com/practice-library/machinery/gen/go
 go 1.26.0
 
 require (
-	connectrpc.com/connect/v2 v2.0.2
+	connectrpc.com/connect/v2 v2.1.0
 	google.golang.org/protobuf v1.36.12
 )
