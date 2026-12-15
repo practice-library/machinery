@@ -151,6 +151,11 @@ class Refresher:
         for _hop in range(MAX_HOPS + 1):
             try:
                 resp = self._request(at_host, url, "robots", hop=_hop > 0)
+            except CapReached:
+                if _hop:
+                    # No final robots response or record. Keep the cap charge but defer this fetch.
+                    self.graph_fetches.pop()
+                raise
             except TransportError as err:
                 rec = {"host": host.host, "fetchedAt": stamp(self.clock.now()), "verdict": "unreachable"}
                 return rec, None, f"robots.txt of {host.host} could not be read: {err}"

@@ -231,9 +231,9 @@ def merge(inp: dict) -> Tuple[dict, list]:
             if fetch["url"] != f"https://{rec['host']}/robots.txt":
                 raise Refused(FAILED, f"the partial result for {uid} has a robots.txt fetch of {fetch['url'][:120]}, "
                                       f"not of https://{rec['host']}/robots.txt")
-            if "httpStatus" in rec and fetch.get("httpStatus") != rec["httpStatus"]:
+            if fetch.get("httpStatus") != rec.get("httpStatus"):
                 raise Refused(FAILED, f"the partial result for {uid} has a robots.txt fetch with status "
-                                      f"{fetch.get('httpStatus')} but a robots.txt record with status {rec['httpStatus']}")
+                                      f"{fetch.get('httpStatus')} but a robots.txt record with status {rec.get('httpStatus')}")
         if any(urlsplit(f["url"]).hostname != unit["host"]["host"] for f in part["fetches"]):
             raise Refused(FAILED, f"the partial result for {uid} lists a fetch of a host other than {unit['host']['host']}")
         got[uid] = part

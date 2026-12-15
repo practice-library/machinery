@@ -284,6 +284,30 @@ class Merge(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("robots.txt fetch with status 404 but a robots.txt record with status 200", env["warnings"][0])
 
+    def test_capped_robots_redirect_merges(self):
+        req = case("merge.json", self.COMPLETE)
+        inp = req["input"]
+        unit = inp["plan"]["units"][0]
+        unit["budget"]["requests"] = 1
+        exchanges = {"https://docs.example.com/robots.txt": [
+            {"status": 301, "headers": {"location": "/robots2.txt"}, "body": ""}]}
+        part, _ = plugin.run_unit(unit, {"replay": {"start": START, "exchanges": exchanges}}, CAPS)
+        inp["partials"][0] = part
+        code, env = call(req)
+        self.assertEqual(code, 0, env["warnings"])
+        self.assertEqual(part["notReached"], ["rule.example.a"])
+        self.assertEqual((part["robots"], part["fetches"], part["requests"]), (None, [], 0))
+
+    def test_missing_robots_status_refuses_503(self):
+        def edit(inp):
+            part = inp["partials"][0]
+            part["robots"]["verdict"] = "allowed"
+            del part["robots"]["httpStatus"]
+            part["fetches"][0]["httpStatus"] = 503
+        code, env = self.merge(self.COMPLETE, edit)
+        self.assertEqual(code, 1)
+        self.assertIn("robots.txt fetch with status 503 but a robots.txt record with status None", env["warnings"][0])
+
     def test_a_disallowed_robots_record_aborts_even_without_an_aborted_field(self):
         def edit(inp):
             inp["partials"][0]["robots"]["verdict"] = "disallowed"
