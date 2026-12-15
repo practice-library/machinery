@@ -301,7 +301,7 @@ GUARDS = [
      'if part["requests"] != len(part["fetches"]):', "if False:",
      "tests.test_plugin.Merge.test_a_partial_whose_requests_differ_from_its_fetches_is_refused"),
     ("a partial's robots.txt fetches match its robots.txt record", "factrefresh/plugin.py",
-     'if robots_fetches != (0 if part["robots"] is None else 1):', "if False:",
+     'if len(robots_fetches) != (0 if part["robots"] is None else 1):', "if False:",
      "tests.test_plugin.Merge.test_a_partial_whose_fetches_contradict_it_is_refused"),
     ("a partial lists only fetches of its unit's host", "factrefresh/plugin.py",
      'if any(urlsplit(f["url"]).hostname != unit["host"]["host"] for f in part["fetches"]):', "if False:",
