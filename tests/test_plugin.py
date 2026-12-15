@@ -288,15 +288,36 @@ class Merge(unittest.TestCase):
         req = case("merge.json", self.COMPLETE)
         inp = req["input"]
         unit = inp["plan"]["units"][0]
-        unit["budget"]["requests"] = 1
-        exchanges = {"https://docs.example.com/robots.txt": [
-            {"status": 301, "headers": {"location": "/robots2.txt"}, "body": ""}]}
+        unit["budget"]["requests"] = 2
+        exchanges = {
+            "https://docs.example.com/robots.txt": [{"status": 301, "headers": {"location": "/robots2.txt"}, "body": ""}],
+            "https://docs.example.com/robots2.txt": [{"status": 302, "headers": {"location": "/robots3.txt"}, "body": ""}],
+        }
         part, _ = plugin.run_unit(unit, {"replay": {"start": START, "exchanges": exchanges}}, CAPS)
         inp["partials"][0] = part
         code, env = call(req)
         self.assertEqual(code, 0, env["warnings"])
         self.assertEqual(part["notReached"], ["rule.example.a"])
-        self.assertEqual((part["robots"], part["fetches"], part["requests"]), (None, [], 0))
+        self.assertIn("aborted", env["data"])
+        self.assertEqual(part["robots"]["verdict"], "unreachable")
+        self.assertEqual(part["requests"], 1)
+        self.assertEqual(part["fetches"][0]["redirects"], ["https://docs.example.com/robots2.txt"])
+        self.assertNotIn("httpStatus", part["fetches"][0])
+
+    def test_unreachable_robots_without_a_recordable_status_merges(self):
+        for response in ({"status": 301, "headers": {"location": "https://unlisted.example.org/"}, "body": ""},
+                         {"status": 200, "body": "x" * 1025}):
+            req = case("merge.json", self.COMPLETE)
+            inp = req["input"]
+            unit = inp["plan"]["units"][0]
+            unit["host"]["maxBytes"] = 1024
+            exchanges = {"https://docs.example.com/robots.txt": [response]}
+            part, _ = plugin.run_unit(unit, {"replay": {"start": START, "exchanges": exchanges}}, CAPS)
+            inp["partials"][0] = part
+            code, env = call(req)
+            self.assertEqual(code, 0, env["warnings"])
+            self.assertIn("aborted", env["data"])
+            self.assertEqual(part["robots"]["verdict"], "unreachable")
 
     def test_missing_robots_status_refuses_503(self):
         def edit(inp):

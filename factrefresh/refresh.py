@@ -146,16 +146,18 @@ class Refresher:
 
     # -- robots.txt --------------------------------------------------------------------------------------
     def _robots(self, host: Host, urls: List[str]) -> Tuple[Optional[dict], Optional[robotstxt.Rules], Optional[str]]:
-        """(record, rules, abort reason). Raises CapReached when a cap stops it before robots.txt is read."""
+        """(record, rules, abort reason). Raises CapReached if the first request cannot start."""
         url, at_host = f"https://{host.host}/robots.txt", host
         for _hop in range(MAX_HOPS + 1):
             try:
                 resp = self._request(at_host, url, "robots", hop=_hop > 0)
             except CapReached:
-                if _hop:
-                    # No final robots response or record. Keep the cap charge but defer this fetch.
-                    self.graph_fetches.pop()
-                raise
+                if not _hop:
+                    raise
+                # The redirect chain has no final response. Keep the original fetch and hops.
+                self.graph_fetches[-1].pop("httpStatus", None)
+                rec = {"host": host.host, "fetchedAt": stamp(self.clock.now()), "verdict": "unreachable"}
+                return rec, None, f"robots.txt of {host.host} could not be read: cap stopped a redirect"
             except TransportError as err:
                 rec = {"host": host.host, "fetchedAt": stamp(self.clock.now()), "verdict": "unreachable"}
                 return rec, None, f"robots.txt of {host.host} could not be read: {err}"

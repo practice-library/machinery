@@ -178,6 +178,10 @@ def run_unit(unit: dict, network: Optional[dict], caps: dict) -> Tuple[dict, lis
                "fetches": rep["fetches"],
                "robots": rep["robots"][0] if rep["robots"] else None, "results": rep["results"],
                "notReached": [f["node"] for f in unit["facts"] if f["node"] not in {r["node"] for r in rep["results"]}]}
+    # A truncated response or unfollowed redirect has no usable robots status. The report
+    # schema permits only 429 and 5xx on unreachable records. Keep the partial's pair aligned.
+    if partial["robots"] is not None and "httpStatus" not in partial["robots"]:
+        partial["fetches"][0].pop("httpStatus", None)
     if partial["robots"] is not None and partial["robots"].get("httpStatus") == 429:
         # the host asked us to slow down before any page was read: nothing was decided, so the unit is
         # retried later rather than aborting the whole report
