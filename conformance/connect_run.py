@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Black-box conformance run for contract v1alpha1: sends every fixture in conformance/connect to a running
+"""Black-box conformance run for contract v1alpha2: sends every fixture in conformance/connect/v1alpha2 to a running
 plugin service as Connect unary JSON over HTTP, and checks what comes back. Standard library only; JSON
 Schema validation uses the sourcemeta jsonschema CLI when --validator is given.
 
   python3 conformance/connect_run.py --url http://127.0.0.1:8080 --report-schema <refresh-report schema> \
-      [--validator jsonschema] [--fixtures conformance/connect]
+      [--validator jsonschema] [--fixtures conformance/connect/v1alpha2]
 
 Each call is a POST to <url>/<procedure> with Content-Type application/json, Connect-Protocol-Version 1 and
 Connect-Timeout-Ms from caps.timeSeconds. Of every answer it checks:
@@ -16,7 +16,7 @@ Connect-Timeout-Ms from caps.timeSeconds. Of every answer it checks:
   numbers  a number with an integral value is written as an integer (3, never 3.0 or 3e0);
   success  HTTP 200, a JSON body that validates against the envelope schema with ok true, and data that
            validates against the call's schema and keeps the call's invariants (as in contract v0);
-  failure  failed_precondition, resource_exhausted and unavailable carry a machinery.plugin.v1alpha1.Failure
+  failure  failed_precondition, resource_exhausted and unavailable carry a machinery.plugin.v1alpha2.Failure
            detail (the plugin's own errors); any Failure detail decodes to an envelope that validates, with ok
            false, data null and at least one warning, and the error's message is its warnings joined by "; ";
   expected the fixture's envelope, as a subset, against the response or the decoded Failure.
@@ -38,9 +38,9 @@ sys.path.insert(0, HERE)
 import failure  # noqa: E402
 from run import DEFAULT_CAPS, Validator, deep_merge, invariants, matches  # noqa: E402
 
-PACKAGE = "machinery.plugin.v1alpha1"
-CONTRACT = os.path.join(os.path.dirname(HERE), "contract", "v1alpha1")
-BASE = "https://github.com/practice-library/machinery/contract/v1alpha1/"
+PACKAGE = "machinery.plugin.v1alpha2"
+CONTRACT = os.path.join(os.path.dirname(HERE), "contract", "v1alpha2")
+BASE = "https://github.com/practice-library/machinery/contract/v1alpha2/"
 REPORT = "https://github.com/practice-library/.github/spec/refresh-report/schema.json"
 VERB = {"Describe": "describe", "Plan": "plan", "RunUnit": "run-unit", "Merge": "merge", "Run": "run"}
 REQUEST_DEF = {"Describe": "describeRequest", "Plan": "planRequest", "RunUnit": "runUnitRequest",
@@ -223,7 +223,7 @@ def main(argv=None) -> int:
     ap.add_argument("--url", required=True, help="the plugin service's base URL, as http://127.0.0.1:8080")
     ap.add_argument("--report-schema", required=True, help="the refresh-report schema at the pin in contract/pins.json")
     ap.add_argument("--validator", help="the sourcemeta jsonschema CLI; without it, schemas are not checked")
-    ap.add_argument("--fixtures", default=os.path.join(HERE, "connect"))
+    ap.add_argument("--fixtures", default=os.path.join(HERE, "connect", "v1alpha2"))
     a = ap.parse_args(argv)
     validator = Validator(a.validator, a.report_schema, CONTRACT)
     if not a.validator:

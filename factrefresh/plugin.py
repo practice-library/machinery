@@ -219,10 +219,21 @@ def merge(inp: dict) -> Tuple[dict, list]:
             missing = sorted(allowed - set(said))
             if missing:
                 raise Refused(FAILED, f"the partial result for {uid} leaves out facts of its unit: {', '.join(missing[:3])}")
-        robots_fetches = sum(1 for f in part["fetches"] if f["kind"] == "robots")
-        if robots_fetches != (0 if part["robots"] is None else 1):
-            raise Refused(FAILED, f"the partial result for {uid} lists {robots_fetches} robots.txt fetches but "
+        odd = [f["kind"] for f in part["fetches"] if f["kind"] not in ("robots", "page")]
+        if odd:
+            raise Refused(FAILED, f"the partial result for {uid} lists a fetch of kind {str(odd[0])[:20]!r}, not robots or page")
+        robots_fetches = [f for f in part["fetches"] if f["kind"] == "robots"]
+        if len(robots_fetches) != (0 if part["robots"] is None else 1):
+            raise Refused(FAILED, f"the partial result for {uid} lists {len(robots_fetches)} robots.txt fetches but "
                                   f"{'no' if part['robots'] is None else 'a'} robots.txt record")
+        if robots_fetches:
+            fetch, rec = robots_fetches[0], part["robots"]
+            if fetch["url"] != f"https://{rec['host']}/robots.txt":
+                raise Refused(FAILED, f"the partial result for {uid} has a robots.txt fetch of {fetch['url'][:120]}, "
+                                      f"not of https://{rec['host']}/robots.txt")
+            if "httpStatus" in rec and fetch.get("httpStatus") != rec["httpStatus"]:
+                raise Refused(FAILED, f"the partial result for {uid} has a robots.txt fetch with status "
+                                      f"{fetch.get('httpStatus')} but a robots.txt record with status {rec['httpStatus']}")
         if any(urlsplit(f["url"]).hostname != unit["host"]["host"] for f in part["fetches"]):
             raise Refused(FAILED, f"the partial result for {uid} lists a fetch of a host other than {unit['host']['host']}")
         got[uid] = part

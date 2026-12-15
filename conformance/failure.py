@@ -1,10 +1,10 @@
-"""The Failure detail of contract v1alpha1 in its binary protobuf form, without a protobuf library.
+"""The Failure detail of contract v1alpha2 in its binary protobuf form, without a protobuf library.
 
-On the Connect JSON wire an error detail is {"type": "machinery.plugin.v1alpha1.Failure", "value": <unpadded
+On the Connect JSON wire an error detail is {"type": "machinery.plugin.v1alpha2.Failure", "value": <unpadded
 base64 of the binary message>}. decode() turns that value into the envelope's JSON form
 ({ok, data, notRead, warnings}, every field present), so it can be checked against envelope.schema.json;
 encode() is its inverse, for the test bridge. decode() refuses fields plugin.proto does not define, where a
-protobuf parser would skip them: v1alpha1 may still change, and a field this decoder does not know is one
+protobuf parser would skip them: v1alpha2 may still change, and a field this decoder does not know is one
 the runner cannot check. Field numbers are those of plugin.proto:
   Failure  1 ok bool, 2 data google.protobuf.Value, 3 not_read repeated NotRead, 4 warnings repeated string
   NotRead  1 what string, 2 why string
@@ -16,7 +16,7 @@ from __future__ import annotations
 import base64
 import struct
 
-TYPE = "machinery.plugin.v1alpha1.Failure"
+TYPE = "machinery.plugin.v1alpha2.Failure"
 
 
 class Malformed(ValueError):

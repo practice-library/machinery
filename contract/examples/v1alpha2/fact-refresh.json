@@ -1,0 +1,459 @@
+{
+  "groups": [
+    {
+      "schema": "https://github.com/practice-library/machinery/contract/v1alpha2/fact-refresh.schema.json#/$defs/unit",
+      "valid": [
+        {
+          "name": "a unit on a pdf host",
+          "instance": {
+            "id": "host:docs.example.com",
+            "shardKey": "docs.example.com",
+            "pacing": {
+              "minIntervalSeconds": 2.0
+            },
+            "budget": {
+              "requests": 3
+            },
+            "host": {
+              "host": "docs.example.com",
+              "format": "pdf",
+              "maxBytes": 4000000,
+              "timeoutSeconds": 30
+            },
+            "userAgent": "example-agent/1",
+            "retryAfterMaxSeconds": 60,
+            "facts": [
+              {
+                "node": "rule.example.a",
+                "source": "https://docs.example.com/a",
+                "measuredAt": "2026-09-01",
+                "quote": {
+                  "text": "Each key may send 20 requests per second."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "a unit on an html host, as in v0",
+          "instance": {
+            "id": "host:docs.example.com",
+            "shardKey": "docs.example.com",
+            "pacing": {
+              "minIntervalSeconds": 2.0
+            },
+            "budget": {
+              "requests": 3
+            },
+            "host": {
+              "host": "docs.example.com",
+              "format": "html",
+              "maxBytes": 2000000,
+              "timeoutSeconds": 30
+            },
+            "userAgent": "example-agent/1",
+            "retryAfterMaxSeconds": 60,
+            "facts": [
+              {
+                "node": "rule.example.a",
+                "source": "https://docs.example.com/a",
+                "measuredAt": "2026-09-01",
+                "quote": {
+                  "text": "Each key may send 20 requests per second."
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "format PDF in upper case",
+          "instance": {
+            "id": "host:docs.example.com",
+            "shardKey": "docs.example.com",
+            "pacing": {
+              "minIntervalSeconds": 2.0
+            },
+            "budget": {
+              "requests": 3
+            },
+            "host": {
+              "host": "docs.example.com",
+              "format": "PDF",
+              "maxBytes": 2000000,
+              "timeoutSeconds": 30
+            },
+            "userAgent": "example-agent/1",
+            "retryAfterMaxSeconds": 60,
+            "facts": [
+              {
+                "node": "rule.example.a",
+                "source": "https://docs.example.com/a",
+                "measuredAt": "2026-09-01",
+                "quote": {
+                  "text": "Each key may send 20 requests per second."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "schema": "https://github.com/practice-library/machinery/contract/v1alpha2/fact-refresh.schema.json#/$defs/partial",
+      "valid": [
+        {
+          "name": "reached",
+          "instance": {
+            "unit": "host:docs.example.com",
+            "shardKey": "docs.example.com",
+            "requests": 2,
+            "fetches": [
+              {
+                "url": "https://docs.example.com/robots.txt",
+                "kind": "robots",
+                "bytes": 40,
+                "redirects": [],
+                "startedAt": "2026-10-31T12:00:01Z",
+                "httpStatus": 200
+              },
+              {
+                "url": "https://docs.example.com/a",
+                "kind": "page",
+                "bytes": 100,
+                "redirects": [],
+                "startedAt": "2026-10-31T12:00:03Z",
+                "httpStatus": 200
+              }
+            ],
+            "robots": {
+              "host": "docs.example.com",
+              "fetchedAt": "2026-10-31T12:00:01Z",
+              "httpStatus": 200,
+              "verdict": "allowed"
+            },
+            "results": [
+              {
+                "node": "rule.example.a",
+                "source": "https://docs.example.com/a",
+                "fetchedAt": "2026-10-31T12:00:03Z",
+                "outcome": "unchanged",
+                "finalUrl": "https://docs.example.com/a",
+                "httpStatus": 200,
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            ],
+            "notReached": []
+          }
+        },
+        {
+          "name": "budget ran out before robots.txt",
+          "instance": {
+            "unit": "host:docs.example.com",
+            "shardKey": "docs.example.com",
+            "requests": 0,
+            "fetches": [],
+            "robots": null,
+            "results": [],
+            "notReached": [
+              "rule.example.a"
+            ]
+          }
+        },
+        {
+          "name": "aborted",
+          "instance": {
+            "unit": "host:docs.example.com",
+            "shardKey": "docs.example.com",
+            "requests": 1,
+            "fetches": [
+              {
+                "url": "https://docs.example.com/robots.txt",
+                "kind": "robots",
+                "bytes": 40,
+                "redirects": [],
+                "startedAt": "2026-10-31T12:00:01Z",
+                "httpStatus": 200
+              }
+            ],
+            "robots": {
+              "host": "docs.example.com",
+              "fetchedAt": "2026-10-31T12:00:01Z",
+              "httpStatus": 200,
+              "verdict": "disallowed"
+            },
+            "results": [],
+            "notReached": [],
+            "aborted": {
+              "reason": "blocked: robots.txt disallows /a"
+            }
+          }
+        }
+      ],
+      "invalid": [
+        {
+          "name": "no notReached",
+          "instance": {
+            "unit": "host:docs.example.com",
+            "shardKey": "docs.example.com",
+            "requests": 2,
+            "robots": {
+              "host": "docs.example.com",
+              "fetchedAt": "2026-10-31T12:00:01Z",
+              "httpStatus": 200,
+              "verdict": "allowed"
+            },
+            "results": [
+              {
+                "node": "rule.example.a",
+                "source": "https://docs.example.com/a",
+                "fetchedAt": "2026-10-31T12:00:03Z",
+                "outcome": "unchanged",
+                "finalUrl": "https://docs.example.com/a",
+                "httpStatus": 200,
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            ]
+          }
+        },
+        {
+          "name": "aborted with results",
+          "instance": {
+            "unit": "host:docs.example.com",
+            "shardKey": "docs.example.com",
+            "requests": 2,
+            "fetches": [
+              {
+                "url": "https://docs.example.com/robots.txt",
+                "kind": "robots",
+                "bytes": 40,
+                "redirects": [],
+                "startedAt": "2026-10-31T12:00:01Z",
+                "httpStatus": 200
+              },
+              {
+                "url": "https://docs.example.com/a",
+                "kind": "page",
+                "bytes": 100,
+                "redirects": [],
+                "startedAt": "2026-10-31T12:00:03Z",
+                "httpStatus": 200
+              }
+            ],
+            "robots": {
+              "host": "docs.example.com",
+              "fetchedAt": "2026-10-31T12:00:01Z",
+              "httpStatus": 200,
+              "verdict": "allowed"
+            },
+            "results": [
+              {
+                "node": "rule.example.a",
+                "source": "https://docs.example.com/a",
+                "fetchedAt": "2026-10-31T12:00:03Z",
+                "outcome": "unchanged",
+                "finalUrl": "https://docs.example.com/a",
+                "httpStatus": 200,
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            ],
+            "notReached": [],
+            "aborted": {
+              "reason": "x"
+            }
+          }
+        },
+        {
+          "name": "a fact twice in notReached",
+          "instance": {
+            "unit": "host:docs.example.com",
+            "shardKey": "docs.example.com",
+            "requests": 2,
+            "fetches": [
+              {
+                "url": "https://docs.example.com/robots.txt",
+                "kind": "robots",
+                "bytes": 40,
+                "redirects": [],
+                "startedAt": "2026-10-31T12:00:01Z",
+                "httpStatus": 200
+              },
+              {
+                "url": "https://docs.example.com/a",
+                "kind": "page",
+                "bytes": 100,
+                "redirects": [],
+                "startedAt": "2026-10-31T12:00:03Z",
+                "httpStatus": 200
+              }
+            ],
+            "robots": {
+              "host": "docs.example.com",
+              "fetchedAt": "2026-10-31T12:00:01Z",
+              "httpStatus": 200,
+              "verdict": "allowed"
+            },
+            "results": [
+              {
+                "node": "rule.example.a",
+                "source": "https://docs.example.com/a",
+                "fetchedAt": "2026-10-31T12:00:03Z",
+                "outcome": "unchanged",
+                "finalUrl": "https://docs.example.com/a",
+                "httpStatus": 200,
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            ],
+            "notReached": [
+              "rule.example.b",
+              "rule.example.b"
+            ]
+          }
+        },
+        {
+          "name": "over 200 requests",
+          "instance": {
+            "unit": "host:docs.example.com",
+            "shardKey": "docs.example.com",
+            "requests": 201,
+            "fetches": [
+              {
+                "url": "https://docs.example.com/robots.txt",
+                "kind": "robots",
+                "bytes": 40,
+                "redirects": [],
+                "startedAt": "2026-10-31T12:00:01Z",
+                "httpStatus": 200
+              },
+              {
+                "url": "https://docs.example.com/a",
+                "kind": "page",
+                "bytes": 100,
+                "redirects": [],
+                "startedAt": "2026-10-31T12:00:03Z",
+                "httpStatus": 200
+              }
+            ],
+            "robots": {
+              "host": "docs.example.com",
+              "fetchedAt": "2026-10-31T12:00:01Z",
+              "httpStatus": 200,
+              "verdict": "allowed"
+            },
+            "results": [
+              {
+                "node": "rule.example.a",
+                "source": "https://docs.example.com/a",
+                "fetchedAt": "2026-10-31T12:00:03Z",
+                "outcome": "unchanged",
+                "finalUrl": "https://docs.example.com/a",
+                "httpStatus": 200,
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            ],
+            "notReached": []
+          }
+        },
+        {
+          "name": "robots.txt answering 429 recorded as absent (the report schema requires unreachable)",
+          "instance": {
+            "unit": "host:docs.example.com",
+            "shardKey": "docs.example.com",
+            "requests": 2,
+            "fetches": [
+              {
+                "url": "https://docs.example.com/robots.txt",
+                "kind": "robots",
+                "bytes": 40,
+                "redirects": [],
+                "startedAt": "2026-10-31T12:00:01Z",
+                "httpStatus": 429
+              }
+            ],
+            "robots": {
+              "host": "docs.example.com",
+              "fetchedAt": "2026-10-31T12:00:01Z",
+              "httpStatus": 429,
+              "verdict": "absent"
+            },
+            "results": [],
+            "notReached": [
+              "rule.example.a"
+            ]
+          }
+        },
+        {
+          "name": "a robots.txt time on a date that does not exist",
+          "instance": {
+            "unit": "host:docs.example.com",
+            "shardKey": "docs.example.com",
+            "requests": 2,
+            "fetches": [
+              {
+                "url": "https://docs.example.com/robots.txt",
+                "kind": "robots",
+                "bytes": 40,
+                "redirects": [],
+                "startedAt": "2026-02-31T12:00:01Z",
+                "httpStatus": 200
+              },
+              {
+                "url": "https://docs.example.com/a",
+                "kind": "page",
+                "bytes": 100,
+                "redirects": [],
+                "startedAt": "2026-10-31T12:00:03Z",
+                "httpStatus": 200
+              }
+            ],
+            "robots": {
+              "host": "docs.example.com",
+              "fetchedAt": "2026-02-31T12:00:01Z",
+              "httpStatus": 200,
+              "verdict": "allowed"
+            },
+            "results": [
+              {
+                "node": "rule.example.a",
+                "source": "https://docs.example.com/a",
+                "fetchedAt": "2026-10-31T12:00:03Z",
+                "outcome": "unchanged",
+                "finalUrl": "https://docs.example.com/a",
+                "httpStatus": 200,
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            ],
+            "notReached": []
+          }
+        },
+        {
+          "name": "no fetches",
+          "instance": {
+            "unit": "host:docs.example.com",
+            "shardKey": "docs.example.com",
+            "requests": 2,
+            "robots": {
+              "host": "docs.example.com",
+              "fetchedAt": "2026-10-31T12:00:01Z",
+              "httpStatus": 200,
+              "verdict": "allowed"
+            },
+            "results": [
+              {
+                "node": "rule.example.a",
+                "source": "https://docs.example.com/a",
+                "fetchedAt": "2026-10-31T12:00:03Z",
+                "outcome": "unchanged",
+                "finalUrl": "https://docs.example.com/a",
+                "httpStatus": 200,
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            ],
+            "notReached": []
+          }
+        }
+      ]
+    }
+  ]
+}

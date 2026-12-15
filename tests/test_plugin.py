@@ -262,6 +262,28 @@ class Merge(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("lists 1 robots.txt fetches but no robots.txt record", env["warnings"][0])
 
+    def test_a_fetch_of_a_kind_other_than_robots_or_page_is_refused(self):
+        def edit(inp):
+            inp["partials"][0]["fetches"][1]["kind"] = "other"
+        code, env = self.merge(self.COMPLETE, edit)
+        self.assertEqual(code, 1)
+        self.assertIn("lists a fetch of kind 'other', not robots or page", env["warnings"][0])
+
+    def test_a_robots_fetch_of_another_url_than_the_robots_record_is_refused(self):
+        def edit(inp):
+            inp["partials"][0]["fetches"][0]["url"] = "https://docs.example.com/other.txt"
+        code, env = self.merge(self.COMPLETE, edit)
+        self.assertEqual(code, 1)
+        self.assertIn("robots.txt fetch of https://docs.example.com/other.txt, not of https://docs.example.com/robots.txt",
+                      env["warnings"][0])
+
+    def test_a_robots_fetch_with_another_status_than_the_robots_record_is_refused(self):
+        def edit(inp):
+            inp["partials"][0]["fetches"][0]["httpStatus"] = 404
+        code, env = self.merge(self.COMPLETE, edit)
+        self.assertEqual(code, 1)
+        self.assertIn("robots.txt fetch with status 404 but a robots.txt record with status 200", env["warnings"][0])
+
     def test_a_disallowed_robots_record_aborts_even_without_an_aborted_field(self):
         def edit(inp):
             inp["partials"][0]["robots"]["verdict"] = "disallowed"

@@ -59,7 +59,7 @@ def build(out: str, ver: str, files: list[tuple[str, bytes]]) -> str:
     dist = f"{NAME}-{ver}.dist-info"
     metadata = "".join([
         "Metadata-Version: 2.1\n", f"Name: {NAME.replace('_', '-')}\n", f"Version: {ver}\n",
-        "Summary: Generated code of the machinery plugin contract (package machinery.plugin.v1alpha1)\n",
+        "Summary: Generated code of the machinery plugin contract (packages machinery.plugin.v1alpha1 and machinery.plugin.v1alpha2)\n",
         "Requires-Python: >=3.11\n", *(f"Requires-Dist: {r}\n" for r in REQUIRES)]).encode("utf-8")
     wheel = b"Wheel-Version: 1.0\nGenerator: gen/python/build_wheel.py\nRoot-Is-Purelib: true\nTag: py3-none-any\n"
     entries = files + [(f"{dist}/METADATA", metadata), (f"{dist}/WHEEL", wheel)]

@@ -23,11 +23,11 @@ import connect_run  # noqa: E402
 import failure  # noqa: E402
 import v0_bridge  # noqa: E402
 
-SERVICE = "machinery.plugin.v1alpha1.PluginService"
+SERVICE = "machinery.plugin.v1alpha2.PluginService"
 DESCRIBE = {"name": "describe", "procedure": f"{SERVICE}/Describe", "expect": {"code": "ok", "envelope": {"ok": True}}}
 GROUP = {"procedure": f"{SERVICE}/Merge", "defaults": {"caps": {"timeSeconds": 1, "outputBytes": 4096}}}
-DESCRIBED = {"name": "fact-refresh", "version": "0.1.0", "protocol": "machinery.plugin.v1alpha1",
-             "contracts": ["machinery.plugin.v1alpha1"], "job": "fact-refresh", "verbs": []}
+DESCRIBED = {"name": "fact-refresh", "version": "0.1.0", "protocol": "machinery.plugin.v1alpha2",
+             "contracts": ["machinery.plugin.v1alpha2"], "job": "fact-refresh", "verbs": []}
 REFUSED = {"ok": False, "data": None, "notRead": [], "warnings": ["two partial results for one unit"]}
 
 
@@ -149,7 +149,7 @@ class Errors(unittest.TestCase):
         for code, status in (("failed_precondition", 400), ("resource_exhausted", 429), ("unavailable", 503)):
             with self.subTest(code=code):
                 why = answer(refused(code), status, error_body(code, envelope=None, message="no detail"))
-                self.assertIn("without a machinery.plugin.v1alpha1.Failure detail", why)
+                self.assertIn("without a machinery.plugin.v1alpha2.Failure detail", why)
 
     def test_invalid_argument_may_come_without_a_detail(self):
         case = {"name": "x", "rawBody": "not json", "expect": {"code": "invalid_argument"}}
@@ -278,7 +278,7 @@ class Carry(unittest.TestCase):
         # derived here, not through carry.expect_of: the request less contract and verb, the exit code as its
         # Connect code, ok, data and notRead as the expected envelope, and about and why, all with v0 paths
         def v1(value):  # the path rewrite, done here on the JSON text rather than by carry.v1
-            return json.loads(json.dumps(value).replace("/contract/v0/", "/contract/v1alpha1/"))
+            return json.loads(json.dumps(value).replace("/contract/v0/", "/contract/v1alpha2/"))
 
         carried, group_procedure = {}, {}
         for text in carry.render().values():

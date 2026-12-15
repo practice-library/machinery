@@ -99,15 +99,17 @@ jobs:
         run: python3 contract/check_examples.py --validator jsonschema --report-schema "$REPORT_SCHEMA"
       - name: The Python plugin passes the conformance suite
         run: python3 conformance/run.py --plugin "$PWD/bin/fact-refresh-plugin" --report-schema "$REPORT_SCHEMA" --validator jsonschema
-      - name: The v1alpha1 schemas are valid 2020-12, every example validates, every counter-example is rejected
+      - name: The v1alpha1 and v1alpha2 schemas are valid 2020-12, every example validates, every counter-example is rejected
         run: |
           set -euo pipefail
-          jsonschema metaschema contract/v1alpha1/*.json
-          python3 contract/check_examples.py --validator jsonschema --report-schema "$REPORT_SCHEMA" \
-            --contract contract/v1alpha1 --examples contract/examples/v1alpha1
-      - name: The Connect fixtures are what conformance/carry.py writes
+          for v in v1alpha1 v1alpha2; do
+            jsonschema metaschema contract/$v/*.json
+            python3 contract/check_examples.py --validator jsonschema --report-schema "$REPORT_SCHEMA" \
+              --contract contract/$v --examples contract/examples/$v
+          done
+      - name: The v1alpha2 Connect fixtures are what conformance/carry.py writes
         run: python3 conformance/carry.py --check
-      - name: The Python plugin, served through the v0 bridge, passes the Connect fixtures
+      - name: The Python plugin, served through the v0 bridge as machinery.plugin.v1alpha2, passes the Connect fixtures
         run: |
           set -euo pipefail
           python3 conformance/v0_bridge.py --plugin "$PWD/bin/fact-refresh-plugin" > "$RUNNER_TEMP/bridge.url" &
@@ -141,8 +143,12 @@ jobs:
           buf format -d --exit-code
           buf lint
           buf build --exclude-imports -o "$RUNNER_TEMP/image.json"
-      - name: Every call takes caps first and replies with exactly the envelope fields
-        run: jq -r -f proto/check.jq "$RUNNER_TEMP/image.json"
+      - name: Every call takes caps first and replies with exactly the envelope fields, in each package
+        run: |
+          set -euo pipefail
+          for v in v1alpha1 v1alpha2; do
+            jq -r --arg pkg "machinery.plugin.$v" -f proto/check.jq "$RUNNER_TEMP/image.json"
+          done
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
           go-version-file: gen/go/go.mod
@@ -176,10 +182,12 @@ jobs:
           cmp "$RUNNER_TEMP"/w1/*.whl "$RUNNER_TEMP"/w2/*.whl
           "$RUNNER_TEMP/gen/bin/python" -m pip install --no-deps "$RUNNER_TEMP"/w1/*.whl
           cd "$RUNNER_TEMP"
-          "$RUNNER_TEMP/gen/bin/python" -I -c 'from machinery.plugin.v1alpha1 import plugin_pb; plugin_pb.RunUnitRequest.from_json("{\"caps\": {\"timeSeconds\": 60, \"outputBytes\": 1}}")'
-          # the service stubs import the Connect runtime, which the runtime PR pins; here they must only compile
-          "$RUNNER_TEMP/gen/bin/python" -I -c 'import sys; compile(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1], "exec")' \
-            "$GITHUB_WORKSPACE/gen/python/src/machinery/plugin/v1alpha1/plugin_connect.py"
+          for v in v1alpha1 v1alpha2; do
+            "$RUNNER_TEMP/gen/bin/python" -I -c 'import importlib, sys; m = importlib.import_module("machinery.plugin." + sys.argv[1] + ".plugin_pb"); m.RunUnitRequest.from_json("{\"caps\": {\"timeSeconds\": 60, \"outputBytes\": 1}}")' "$v"
+            # the service stubs import the Connect runtime, which the runtime PR pins; here they must only compile
+            "$RUNNER_TEMP/gen/bin/python" -I -c 'import sys; compile(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1], "exec")' \
+              "$GITHUB_WORKSPACE/gen/python/src/machinery/plugin/$v/plugin_connect.py"
+          done
 
   js:
     name: js
