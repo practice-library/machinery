@@ -243,6 +243,25 @@ class Merge(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("says 1 requests but lists 2 fetches", env["warnings"][0])
 
+    def test_a_partial_whose_fetches_contradict_it_is_refused(self):
+        def other_host(inp):
+            inp["partials"][0]["fetches"][1]["url"] = "https://help.example.com/a"
+        code, env = self.merge(self.COMPLETE, other_host)
+        self.assertEqual(code, 1)
+        self.assertIn("lists a fetch of a host other than docs.example.com", env["warnings"][0])
+
+        def two_robots(inp):
+            inp["partials"][0]["fetches"][1]["kind"] = "robots"
+        code, env = self.merge(self.COMPLETE, two_robots)
+        self.assertEqual(code, 1)
+        self.assertIn("lists 2 robots.txt fetches but a robots.txt record", env["warnings"][0])
+
+        def none_but_a_fetch(inp):
+            inp["partials"][0].update(robots=None, results=[], notReached=["rule.example.a"])
+        code, env = self.merge(self.COMPLETE, none_but_a_fetch)
+        self.assertEqual(code, 1)
+        self.assertIn("lists 1 robots.txt fetches but no robots.txt record", env["warnings"][0])
+
     def test_a_disallowed_robots_record_aborts_even_without_an_aborted_field(self):
         def edit(inp):
             inp["partials"][0]["robots"]["verdict"] = "disallowed"

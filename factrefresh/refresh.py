@@ -119,7 +119,11 @@ class Refresher:
             fetch = {"url": url, "kind": kind, "bytes": 0, "redirects": [], "startedAt": stamp(self.clock.now())}
             self.graph_fetches.append(fetch)
         try:
-            resp = self.transport.get(url, headers, host.timeout_seconds, host.max_bytes)  # no response: httpStatus stays absent
+            resp = self.transport.get(url, headers, host.timeout_seconds, host.max_bytes)
+        except TransportError:
+            fetch.pop("httpStatus", None)  # no response from the last hop: the fetch has no final status
+            fetch["bytes"] = 0
+            raise
         finally:
             self.last_request[host.host] = self.clock.now()
         fetch["httpStatus"] = resp.status
@@ -162,6 +166,7 @@ class Refresher:
         if 200 <= resp.status < 300 and resp.truncated:
             # A robots.txt cut at maxBytes may have lost a later Disallow: it cannot be read whole.
             rec["verdict"] = "unreachable"
+            del rec["httpStatus"]  # the schema allows a status on an unreachable record only for 429 and 5xx
             return rec, None, f"robots.txt of {host.host} is larger than maxBytes ({at_host.max_bytes}); not read whole"
         if 200 <= resp.status < 300:
             rules = robotstxt.parse(resp.body.decode("utf-8", "replace"), self.policy.user_agent)
@@ -176,6 +181,8 @@ class Refresher:
             rec["verdict"] = "absent"
             return rec, robotstxt.Rules([]), None
         rec["verdict"] = "unreachable"
+        if not (resp.status == 429 or 500 <= resp.status <= 599):
+            del rec["httpStatus"]  # a redirect that was not followed: the schema allows only 429 and 5xx here
         return rec, None, f"robots.txt of {host.host} could not be read: HTTP {resp.status}"
 
     # -- one page ----------------------------------------------------------------------------------------
