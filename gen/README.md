@@ -4,7 +4,7 @@
 
 | Path | What | Generator |
 |---|---|---|
-| `go/` | Go module `github.com/practice-library/machinery/gen/go`: messages and the Connect service | `protoc-gen-go` (protobuf-go v1.36.12) and `protoc-gen-connect-go` (connect-go v2.0.2), built from `go/go.sum` |
+| `go/` | Go module `github.com/practice-library/machinery/gen/go`: messages and the Connect service | `protoc-gen-go` (protobuf-go v1.36.12) and `protoc-gen-connect-go` (connect-go v2.1.0), built from `go/go.sum` |
 | `python/src/machinery/` | Python package `machinery.plugin.v1alpha1`: messages (`plugin_pb`) and the Connect service (`plugin_connect`) | `protoc-gen-py` 0.7.0 and `protoc-gen-connectrpc` 0.13.0, from `requirements.txt` by hash |
 | `python/build_wheel.py` | builds the wheel `machinery_gen-<VERSION>-py3-none-any.whl`, the same bytes every time | standard library |
 | `VERSION` | the version of both: the Go tag and the wheel | |
