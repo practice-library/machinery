@@ -163,6 +163,15 @@ class RunUnit(unittest.TestCase):
         self.assertEqual(self.unit(34)["requests"], 0)  # deadline 29: nothing starts
         self.assertIsNone(self.unit(34)["robots"])
 
+    def test_the_partial_lists_one_fetch_per_request(self):
+        part = self.unit(39)
+        self.assertEqual(part["requests"], 3)
+        self.assertEqual([(f["kind"], f["url"]) for f in part["fetches"]],
+                         [("robots", "https://docs.example.com/robots.txt"), ("page", "https://docs.example.com/p0"),
+                          ("page", "https://docs.example.com/p1")])
+        self.assertEqual([f["httpStatus"] for f in part["fetches"]], [200, 200, 200])
+        self.assertEqual(self.unit(34)["fetches"], [])
+
     def test_facts_not_reached_are_named(self):
         self.assertEqual(self.unit(39)["notReached"], ["rule.example.p2"])  # robots.txt and 2 pages
         self.assertEqual(self.unit(38)["notReached"], ["rule.example.p1", "rule.example.p2"])
@@ -218,6 +227,21 @@ class Merge(unittest.TestCase):
             code, env = self.merge(name)
             self.assertEqual((code, env["ok"]), (1, False), name)
             self.assertIn(why, env["warnings"][0], name)
+
+    def test_the_report_lists_every_fetch_robots_first_and_requests_is_their_count(self):
+        _, env = self.merge(self.COMPLETE)
+        data = env["data"]
+        self.assertEqual([(f["kind"], f["url"]) for f in data["fetches"]],
+                         [("robots", "https://docs.example.com/robots.txt"), ("robots", "https://help.example.com/robots.txt"),
+                          ("page", "https://docs.example.com/a"), ("page", "https://help.example.com/b")])
+        self.assertEqual(data["requests"], len(data["fetches"]))
+
+    def test_a_partial_whose_requests_differ_from_its_fetches_is_refused(self):
+        def edit(inp):
+            inp["partials"][0]["requests"] = 1
+        code, env = self.merge(self.COMPLETE, edit)
+        self.assertEqual(code, 1)
+        self.assertIn("says 1 requests but lists 2 fetches", env["warnings"][0])
 
     def test_a_disallowed_robots_record_aborts_even_without_an_aborted_field(self):
         def edit(inp):
@@ -307,7 +331,7 @@ class Merge(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("never read robots.txt", env["warnings"][0])
         def nothing_read(inp):
-            inp["partials"][0].update(robots=None, results=[], requests=0, notReached=["rule.example.a"])
+            inp["partials"][0].update(robots=None, results=[], requests=0, fetches=[], notReached=["rule.example.a"])
         self.assertEqual(self.merge(self.COMPLETE, nothing_read)[0], 0)
 
     def test_two_results_for_one_fact_are_refused(self):

@@ -174,6 +174,7 @@ def run_unit(unit: dict, network: Optional[dict], caps: dict) -> Tuple[dict, lis
              for f in unit["facts"]]
     rep = refresher.refresh_nodes(nodes, "unit/unit", "unit", "0" * 40, 1, "https://example.invalid/unit")
     partial = {"unit": unit["id"], "shardKey": unit["shardKey"], "requests": rep["requests"],
+               "fetches": rep["fetches"],
                "robots": rep["robots"][0] if rep["robots"] else None, "results": rep["results"],
                "notReached": [f["node"] for f in unit["facts"] if f["node"] not in {r["node"] for r in rep["results"]}]}
     if partial["robots"] is not None and partial["robots"].get("httpStatus") == 429:
@@ -203,6 +204,8 @@ def merge(inp: dict) -> Tuple[dict, list]:
             raise Refused(FAILED, f"the partial result for {uid} has robots.txt of {part['robots']['host'][:120]}")
         if part["robots"] is None and part["results"]:
             raise Refused(FAILED, f"the partial result for {uid} has results but never read robots.txt")
+        if part["requests"] != len(part["fetches"]):
+            raise Refused(FAILED, f"the partial result for {uid} says {part['requests']} requests but lists {len(part['fetches'])} fetches")
         allowed = {f["node"] for f in unit["facts"]}
         said = [r["node"] for r in part["results"]] + list(part["notReached"])
         stray = [n for n in said if n not in allowed]
@@ -224,10 +227,14 @@ def merge(inp: dict) -> Tuple[dict, list]:
             aborts.append(part["aborted"]["reason"])
         elif part["robots"] and part["robots"]["verdict"] in ("disallowed", "unreachable"):
             aborts.append(f"robots.txt of {part['robots']['host']} is {part['robots']['verdict']}")
+    # robots.txt of every host first, then the pages, each in unit order: the order the report schema describes
+    ordered = [got[uid] for uid in sorted(got)]
+    fetches = [f for part in ordered for f in part["fetches"] if f["kind"] == "robots"] + \
+              [f for part in ordered for f in part["fetches"] if f["kind"] == "page"]
     times = [p["startedAt"]] + [r["fetchedAt"] for r in robots]
     report = {"schemaVersion": 1, "graph": p["graph"], "commit": p["commit"],
               "run": {"id": p["run"]["id"], "url": p["run"]["url"], "startedAt": p["startedAt"], "finishedAt": ""},
-              "requests": sum(part["requests"] for part in got.values()), "robots": robots, "results": []}
+              "requests": len(fetches), "fetches": fetches, "robots": robots, "results": []}
     if aborts:
         report["aborted"] = {"reason": "; ".join(aborts)[:300]}
     else:

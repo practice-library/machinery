@@ -91,6 +91,24 @@
      "unit": "host:docs.example.com",
      "shardKey": "docs.example.com",
      "requests": 2,
+     "fetches": [
+      {
+       "url": "https://docs.example.com/robots.txt",
+       "kind": "robots",
+       "bytes": 40,
+       "redirects": [],
+       "startedAt": "2026-10-31T12:00:01Z",
+       "httpStatus": 200
+      },
+      {
+       "url": "https://docs.example.com/a",
+       "kind": "page",
+       "bytes": 100,
+       "redirects": [],
+       "startedAt": "2026-10-31T12:00:03Z",
+       "httpStatus": 200
+      }
+     ],
      "robots": {
       "host": "docs.example.com",
       "fetchedAt": "2026-10-31T12:00:01Z",
@@ -114,6 +132,24 @@
      "unit": "host:help.example.com",
      "shardKey": "help.example.com",
      "requests": 2,
+     "fetches": [
+      {
+       "url": "https://help.example.com/robots.txt",
+       "kind": "robots",
+       "bytes": 40,
+       "redirects": [],
+       "startedAt": "2026-10-31T12:00:01Z",
+       "httpStatus": 200
+      },
+      {
+       "url": "https://help.example.com/b",
+       "kind": "page",
+       "bytes": 100,
+       "redirects": [],
+       "startedAt": "2026-10-31T12:00:05Z",
+       "httpStatus": 200
+      }
+     ],
      "robots": {
       "host": "help.example.com",
       "fetchedAt": "2026-10-31T12:00:01Z",
@@ -186,6 +222,24 @@
        "unit": "host:docs.example.com",
        "shardKey": "docs.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://docs.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://docs.example.com/a",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:03Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "docs.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -266,6 +320,16 @@
        "unit": "host:docs.example.com",
        "shardKey": "docs.example.com",
        "requests": 1,
+       "fetches": [
+        {
+         "url": "https://docs.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "docs.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -282,6 +346,24 @@
        "unit": "host:help.example.com",
        "shardKey": "help.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://help.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://help.example.com/b",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:05Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "help.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -325,6 +407,24 @@
        "unit": "host:docs.example.com",
        "shardKey": "docs.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://docs.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://docs.example.com/a",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:03Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "docs.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -348,6 +448,24 @@
        "unit": "host:docs.example.com",
        "shardKey": "docs.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://docs.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://docs.example.com/a",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:03Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "docs.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -371,6 +489,24 @@
        "unit": "host:help.example.com",
        "shardKey": "help.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://help.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://help.example.com/b",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:05Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "help.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -408,6 +544,24 @@
        "unit": "host:docs.example.com",
        "shardKey": "docs.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://docs.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://help.example.com/b",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:03Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "docs.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -431,6 +585,24 @@
        "unit": "host:help.example.com",
        "shardKey": "help.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://help.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://help.example.com/b",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:05Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "help.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -468,6 +640,24 @@
        "unit": "host:docs.example.com",
        "shardKey": "docs.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://docs.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://docs.example.com/a",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:03Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "docs.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -491,6 +681,24 @@
        "unit": "host:help.example.com",
        "shardKey": "help.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://help.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://help.example.com/b",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:05Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "help.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -515,6 +723,24 @@
        "unit": "host:other.example.com",
        "shardKey": "other.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://help.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://help.example.com/b",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:05Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "help.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -552,6 +778,24 @@
        "unit": "host:help.example.com",
        "shardKey": "help.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://help.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://help.example.com/b",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:05Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "help.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -576,6 +820,24 @@
        "unit": "host:docs.example.com",
        "shardKey": "docs.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://docs.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://docs.example.com/a",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:03Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "docs.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -644,6 +906,16 @@
        "unit": "host:docs.example.com",
        "shardKey": "docs.example.com",
        "requests": 1,
+       "fetches": [
+        {
+         "url": "https://docs.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "docs.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -660,6 +932,16 @@
        "unit": "host:help.example.com",
        "shardKey": "help.example.com",
        "requests": 1,
+       "fetches": [
+        {
+         "url": "https://help.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "help.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -693,6 +975,16 @@
        "unit": "host:help.example.com",
        "shardKey": "help.example.com",
        "requests": 1,
+       "fetches": [
+        {
+         "url": "https://help.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "help.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -709,6 +1001,16 @@
        "unit": "host:docs.example.com",
        "shardKey": "docs.example.com",
        "requests": 1,
+       "fetches": [
+        {
+         "url": "https://docs.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "docs.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -810,6 +1112,24 @@
        "unit": "host:docs.example.com",
        "shardKey": "docs.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://docs.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://docs.example.com/a",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:03Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "docs.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -833,6 +1153,24 @@
        "unit": "host:help.example.com",
        "shardKey": "help.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://help.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://help.example.com/b",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:05Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "help.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -938,6 +1276,24 @@
        "unit": "host:docs.example.com",
        "shardKey": "docs.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://docs.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://docs.example.com/a",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:03Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "docs.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -963,6 +1319,24 @@
        "unit": "host:help.example.com",
        "shardKey": "help.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://help.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://help.example.com/b",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:05Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "help.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -1012,6 +1386,24 @@
        "unit": "host:docs.example.com",
        "shardKey": "docs.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://docs.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://docs.example.com/a",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:03Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "docs.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -1044,6 +1436,24 @@
        "unit": "host:help.example.com",
        "shardKey": "help.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://help.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://help.example.com/b",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:05Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "help.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -1081,6 +1491,24 @@
        "unit": "host:docs.example.com",
        "shardKey": "help.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://docs.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://docs.example.com/a",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:03Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "docs.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -1104,6 +1532,24 @@
        "unit": "host:help.example.com",
        "shardKey": "help.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://help.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://help.example.com/b",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:05Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "help.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -1141,6 +1587,24 @@
        "unit": "host:docs.example.com",
        "shardKey": "docs.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://help.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://docs.example.com/a",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:03Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "help.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -1164,6 +1628,24 @@
        "unit": "host:help.example.com",
        "shardKey": "help.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://help.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://help.example.com/b",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:05Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "help.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",
@@ -1201,6 +1683,16 @@
        "unit": "host:docs.example.com",
        "shardKey": "docs.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://docs.example.com/a",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:03Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": null,
        "results": [
         {
@@ -1219,6 +1711,24 @@
        "unit": "host:help.example.com",
        "shardKey": "help.example.com",
        "requests": 2,
+       "fetches": [
+        {
+         "url": "https://help.example.com/robots.txt",
+         "kind": "robots",
+         "bytes": 40,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:01Z",
+         "httpStatus": 200
+        },
+        {
+         "url": "https://help.example.com/b",
+         "kind": "page",
+         "bytes": 100,
+         "redirects": [],
+         "startedAt": "2026-10-31T12:00:05Z",
+         "httpStatus": 200
+        }
+       ],
        "robots": {
         "host": "help.example.com",
         "fetchedAt": "2026-10-31T12:00:01Z",

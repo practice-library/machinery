@@ -49,8 +49,9 @@ For the `fact-refresh` job (`v0/fact-refresh.schema.json`):
   - robots.txt of its host first;
   - then its pages, within the budget and pacing;
   - one result per fact reached, in the report's result shape, and every fact not reached in `notReached`;
+  - `fetches`: one fetch object per request, in the report's fetch shape (a redirect hop is listed in its fetch's `redirects`, not as a fetch of its own); `requests` is its length;
   - if robots.txt answers 429 Too Many Requests, no result at all: exit 75, and the caller retries the unit later. A unit that is never retried has no partial result, so its facts are `unreadable`.
-- **`merge`:** the plan and every partial result become one refresh report.
+- **`merge`:** the plan and every partial result become one refresh report. Its `fetches` are the partials' fetches, every robots.txt first and then the pages, each in unit order; `requests` is their count, and a partial whose `requests` differ from its `fetches` is refused.
 
 A quote is `{"text": ...}`, found as a whole in the page's text, or `{"cells": [...]}`, found as consecutive whole cells of one table row on the page. `plan` turns a stored quote written as a markdown table row (`| a | b |`) into cells, because that form never appears in a page's text.
 

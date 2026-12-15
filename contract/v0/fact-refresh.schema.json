@@ -95,12 +95,17 @@
     },
     "partial": {
       "type": "object",
-      "required": ["unit", "shardKey", "requests", "robots", "results", "notReached"],
+      "required": ["unit", "shardKey", "requests", "fetches", "robots", "results", "notReached"],
       "additionalProperties": false,
       "properties": {
         "unit": {"type": "string", "pattern": "^host:[a-z0-9.-]+$"},
         "shardKey": {"$ref": "request.schema.json#/$defs/host"},
-        "requests": {"type": "integer", "minimum": 0, "maximum": 200},
+        "requests": {"type": "integer", "minimum": 0, "maximum": 200, "description": "The length of fetches."},
+        "fetches": {
+          "type": "array", "maxItems": 200,
+          "description": "Every request of the unit in the order it was made, robots.txt first: one fetch per request, redirect hops folded into its redirects.",
+          "items": {"$ref": "https://github.com/practice-library/.github/spec/refresh-report/schema.json#/$defs/fetch"}
+        },
         "robots": {
           "description": "robots.txt of the unit's host, read before any page; null when the budget ran out before it could be read.",
           "oneOf": [{"type": "null"}, {"$ref": "https://github.com/practice-library/.github/spec/refresh-report/schema.json#/$defs/robots"}]
