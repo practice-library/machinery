@@ -26,7 +26,7 @@ This file states public requirements and public evidence only. Creating a reposi
 
 - **Today:** nothing is implemented. The plan is v1alpha1 only, on `gen/go/v0.1.0` (d6024652), with fixtures from `contract/v1alpha1.N`.
 - **Cost:**
-  - The generated code is free: a tagged module, with `go.sum` pinning connect v2.0.2 and protobuf v1.36.12.
+  - The generated code is free: a tagged module, with `go.sum` pinning connect v2.1.0 and protobuf v1.36.12.
   - Go 1.26.0 is the floor connect-go sets, so it needs a `toolchain` line (#31 item 2).
   - `CGO_ENABLED=0` static binaries cross-build for amd64 and arm64.
   - CI runs on ubuntu-24.04 and ubuntu-24.04-arm.
