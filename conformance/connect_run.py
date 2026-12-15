@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Black-box conformance run for contract v1alpha2: sends every fixture in conformance/connect/v1alpha2 to a running
+"""Black-box conformance run for contract v1alpha2: sends every fixture in conformance/connect/v1alpha2/fixtures to a running
 plugin service as Connect unary JSON over HTTP, and checks what comes back. Standard library only; JSON
 Schema validation uses the sourcemeta jsonschema CLI when --validator is given.
 
   python3 conformance/connect_run.py --url http://127.0.0.1:8080 --report-schema <refresh-report schema> \
-      [--validator jsonschema] [--fixtures conformance/connect/v1alpha2]
+      [--validator jsonschema] [--fixtures conformance/connect/v1alpha2/fixtures]
 
 Each call is a POST to <url>/<procedure> with Content-Type application/json, Connect-Protocol-Version 1 and
 Connect-Timeout-Ms from caps.timeSeconds. Of every answer it checks:
@@ -223,7 +223,7 @@ def main(argv=None) -> int:
     ap.add_argument("--url", required=True, help="the plugin service's base URL, as http://127.0.0.1:8080")
     ap.add_argument("--report-schema", required=True, help="the refresh-report schema at the pin in contract/pins.json")
     ap.add_argument("--validator", help="the sourcemeta jsonschema CLI; without it, schemas are not checked")
-    ap.add_argument("--fixtures", default=os.path.join(HERE, "connect", "v1alpha2"))
+    ap.add_argument("--fixtures", default=os.path.join(HERE, "connect", "v1alpha2", "fixtures"))
     a = ap.parse_args(argv)
     validator = Validator(a.validator, a.report_schema, CONTRACT)
     if not a.validator:

@@ -88,7 +88,7 @@ The page snippets are from GitHub Docs (https://docs.github.com) by GitHub, lice
 
 ## Contract v1alpha2: Connect JSON fixtures
 
-`connect/v1alpha2/` holds the same cases for contract v1alpha2 (plan #17; `connect/*.json` are v1alpha1's, as released, and are not run here: this repository's plugin serves v1alpha2), as Connect unary JSON calls. `carry.py` writes them from `cases/`: each fixture names the v0 case it `carries`, and a v0 case that no longer applies is listed in `notCarried` with the reason. CI runs `carry.py --check`, so the two never drift apart. Every case is carried as it is except the ones in `carry.py`'s `CHANGED`:
+`connect/v1alpha2/fixtures/` holds the same cases for contract v1alpha2 (plan #17; `connect/*.json` are v1alpha1's, as released, and are not run here: this repository's plugin serves v1alpha2), as Connect unary JSON calls. `carry.py` writes them from `cases/`: each fixture names the v0 case it `carries`, and a v0 case that no longer applies is listed in `notCarried` with the reason. CI runs `carry.py --check`, so the two never drift apart. Every case is carried as it is except the ones in `carry.py`'s `CHANGED`:
 - a package the plugin does not serve, and an unknown call, are `unimplemented` (v0: exit 3 and exit 2);
 - an answer larger than `outputBytes` is `resource_exhausted`;
 - raw bodies that are not strict JSON (not JSON, a key given twice, NaN, a lone surrogate) are `invalid_argument`;

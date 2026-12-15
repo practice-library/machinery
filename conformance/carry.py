@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Carries contract v0's conformance cases (conformance/cases) over to contract v1alpha2's Connect JSON
-fixtures (conformance/connect/v1alpha2). Standard library only.
+fixtures (conformance/connect/v1alpha2/fixtures). Standard library only.
 
-  python3 conformance/carry.py           # writes conformance/connect/v1alpha2/*.json
+  python3 conformance/carry.py           # writes conformance/connect/v1alpha2/fixtures/*.json
   python3 conformance/carry.py --check   # fails unless the files are exactly what it writes (CI)
 
 Every v0 case is carried, by its name in "carries", or listed in "notCarried" with the reason; cases that
@@ -22,7 +22,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-V0, OUT = os.path.join(HERE, "cases"), os.path.join(HERE, "connect", "v1alpha2")
+V0, OUT = os.path.join(HERE, "cases"), os.path.join(HERE, "connect", "v1alpha2", "fixtures")
 PACKAGE = "machinery.plugin.v1alpha2"
 SERVICE = f"{PACKAGE}.PluginService"
 CALL = {"describe": "Describe", "plan": "Plan", "run-unit": "RunUnit", "merge": "Merge", "run": "Run"}
@@ -211,7 +211,7 @@ def render():
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--check", action="store_true", help="fail unless conformance/connect/v1alpha2 is exactly what this writes")
+    ap.add_argument("--check", action="store_true", help="fail unless conformance/connect/v1alpha2/fixtures is exactly what this writes")
     a = ap.parse_args(argv)
     files = render()
     if a.check:
@@ -222,7 +222,7 @@ def main(argv=None) -> int:
                 stale.append(name)
         extra = sorted(set(n for n in os.listdir(OUT) if n.endswith(".json")) - set(files)) if os.path.isdir(OUT) else []
         for name in stale + extra:
-            print(f"::error file=conformance/connect/v1alpha2/{name}::not what conformance/carry.py writes; run it and commit")
+            print(f"::error file=conformance/connect/v1alpha2/fixtures/{name}::not what conformance/carry.py writes; run it and commit")
         groups = [json.loads(t) for t in files.values()]
         total = sum(len([c for c in g["cases"] if "carries" in c]) + len(g.get("notCarried", [])) for g in groups)
         added = sum(len([c for c in g["cases"] if c.get("added")]) for g in groups)
@@ -232,7 +232,7 @@ def main(argv=None) -> int:
     for name, text in files.items():
         with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
             f.write(text)
-    print(f"wrote {len(files)} files to conformance/connect/v1alpha2")
+    print(f"wrote {len(files)} files to conformance/connect/v1alpha2/fixtures")
     return 0
 
 
