@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Carries contract v0's conformance cases (conformance/cases) over to contract v1alpha1's Connect JSON
-fixtures (conformance/connect). Standard library only.
+"""Carries contract v0's conformance cases (conformance/cases) over to contract v1alpha2's Connect JSON
+fixtures (conformance/connect/v1alpha2/fixtures). Standard library only.
 
-  python3 conformance/carry.py           # writes conformance/connect/*.json
+  python3 conformance/carry.py           # writes conformance/connect/v1alpha2/fixtures/*.json
   python3 conformance/carry.py --check   # fails unless the files are exactly what it writes (CI)
 
 Every v0 case is carried, by its name in "carries", or listed in "notCarried" with the reason; cases that
-v1alpha1 adds (ADDED) are marked "added". A case is
+v1alpha2 adds (ADDED) are marked "added". A case is
 carried as it is unless CHANGED below says how its call changes:
   - the request loses contract and verb: the call's path names them;
-  - "contract/v0/" in any string becomes "contract/v1alpha1/";
+  - "contract/v0/" in any string becomes "contract/v1alpha2/";
   - the exit code becomes a Connect code (EXIT_CODE), and ok, data and notRead become the expected envelope,
     matched against the response or, on an error, against the decoded Failure detail.
 """
@@ -22,8 +22,8 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-V0, OUT = os.path.join(HERE, "cases"), os.path.join(HERE, "connect")
-PACKAGE = "machinery.plugin.v1alpha1"
+V0, OUT = os.path.join(HERE, "cases"), os.path.join(HERE, "connect", "v1alpha2", "fixtures")
+PACKAGE = "machinery.plugin.v1alpha2"
 SERVICE = f"{PACKAGE}.PluginService"
 CALL = {"describe": "Describe", "plan": "Plan", "run-unit": "RunUnit", "merge": "Merge", "run": "Run"}
 EXIT_CODE = {0: "ok", 1: "failed_precondition", 2: "invalid_argument", 3: "unimplemented", 75: "unavailable"}
@@ -82,10 +82,10 @@ CHANGED = {
 }
 
 
-# Cases v1alpha1 adds, by the fixture file they go in (the two RunUnit network cases sit with describe.json's
+# Cases v1alpha2 adds, by the fixture file they go in (the two RunUnit network cases sit with describe.json's
 # request-frame cases): rules the move to proto's JSON mapping makes worth a case of their own.
 # Proto cannot tell an empty hosts or exchanges from a missing one, so these forms must work as their
-# full forms do (contract/v1alpha1/request.schema.json).
+# full forms do (contract/v1alpha2/request.schema.json).
 def _unit_input():
     with open(os.path.join(V0, "run-unit-safety.json"), encoding="utf-8") as f:
         return json.load(f)["defaults"]["input"]
@@ -117,9 +117,9 @@ ADDED = {
 
 
 def v1(value):
-    """contract/v0/ to contract/v1alpha1/ in every string of a JSON value."""
+    """contract/v0/ to contract/v1alpha2/ in every string of a JSON value."""
     if isinstance(value, str):
-        return value.replace("/contract/v0/", "/contract/v1alpha1/")
+        return value.replace("/contract/v0/", "/contract/v1alpha2/")
     if isinstance(value, list):
         return [v1(v) for v in value]
     if isinstance(value, dict):
@@ -211,7 +211,7 @@ def render():
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--check", action="store_true", help="fail unless conformance/connect is exactly what this writes")
+    ap.add_argument("--check", action="store_true", help="fail unless conformance/connect/v1alpha2/fixtures is exactly what this writes")
     a = ap.parse_args(argv)
     files = render()
     if a.check:
@@ -222,7 +222,7 @@ def main(argv=None) -> int:
                 stale.append(name)
         extra = sorted(set(n for n in os.listdir(OUT) if n.endswith(".json")) - set(files)) if os.path.isdir(OUT) else []
         for name in stale + extra:
-            print(f"::error file=conformance/connect/{name}::not what conformance/carry.py writes; run it and commit")
+            print(f"::error file=conformance/connect/v1alpha2/fixtures/{name}::not what conformance/carry.py writes; run it and commit")
         groups = [json.loads(t) for t in files.values()]
         total = sum(len([c for c in g["cases"] if "carries" in c]) + len(g.get("notCarried", [])) for g in groups)
         added = sum(len([c for c in g["cases"] if c.get("added")]) for g in groups)
@@ -232,7 +232,7 @@ def main(argv=None) -> int:
     for name, text in files.items():
         with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
             f.write(text)
-    print(f"wrote {len(files)} files to conformance/connect")
+    print(f"wrote {len(files)} files to conformance/connect/v1alpha2/fixtures")
     return 0
 
 

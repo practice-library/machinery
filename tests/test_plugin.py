@@ -163,6 +163,15 @@ class RunUnit(unittest.TestCase):
         self.assertEqual(self.unit(34)["requests"], 0)  # deadline 29: nothing starts
         self.assertIsNone(self.unit(34)["robots"])
 
+    def test_the_partial_lists_one_fetch_per_request(self):
+        part = self.unit(39)
+        self.assertEqual(part["requests"], 3)
+        self.assertEqual([(f["kind"], f["url"]) for f in part["fetches"]],
+                         [("robots", "https://docs.example.com/robots.txt"), ("page", "https://docs.example.com/p0"),
+                          ("page", "https://docs.example.com/p1")])
+        self.assertEqual([f["httpStatus"] for f in part["fetches"]], [200, 200, 200])
+        self.assertEqual(self.unit(34)["fetches"], [])
+
     def test_facts_not_reached_are_named(self):
         self.assertEqual(self.unit(39)["notReached"], ["rule.example.p2"])  # robots.txt and 2 pages
         self.assertEqual(self.unit(38)["notReached"], ["rule.example.p1", "rule.example.p2"])
@@ -218,6 +227,107 @@ class Merge(unittest.TestCase):
             code, env = self.merge(name)
             self.assertEqual((code, env["ok"]), (1, False), name)
             self.assertIn(why, env["warnings"][0], name)
+
+    def test_the_report_lists_every_fetch_robots_first_and_requests_is_their_count(self):
+        _, env = self.merge(self.COMPLETE)
+        data = env["data"]
+        self.assertEqual([(f["kind"], f["url"]) for f in data["fetches"]],
+                         [("robots", "https://docs.example.com/robots.txt"), ("robots", "https://help.example.com/robots.txt"),
+                          ("page", "https://docs.example.com/a"), ("page", "https://help.example.com/b")])
+        self.assertEqual(data["requests"], len(data["fetches"]))
+
+    def test_a_partial_whose_requests_differ_from_its_fetches_is_refused(self):
+        def edit(inp):
+            inp["partials"][0]["requests"] = 1
+        code, env = self.merge(self.COMPLETE, edit)
+        self.assertEqual(code, 1)
+        self.assertIn("says 1 requests but lists 2 fetches", env["warnings"][0])
+
+    def test_a_partial_whose_fetches_contradict_it_is_refused(self):
+        def other_host(inp):
+            inp["partials"][0]["fetches"][1]["url"] = "https://help.example.com/a"
+        code, env = self.merge(self.COMPLETE, other_host)
+        self.assertEqual(code, 1)
+        self.assertIn("lists a fetch of a host other than docs.example.com", env["warnings"][0])
+
+        def two_robots(inp):
+            inp["partials"][0]["fetches"][1]["kind"] = "robots"
+        code, env = self.merge(self.COMPLETE, two_robots)
+        self.assertEqual(code, 1)
+        self.assertIn("lists 2 robots.txt fetches but a robots.txt record", env["warnings"][0])
+
+        def none_but_a_fetch(inp):
+            inp["partials"][0].update(robots=None, results=[], notReached=["rule.example.a"])
+        code, env = self.merge(self.COMPLETE, none_but_a_fetch)
+        self.assertEqual(code, 1)
+        self.assertIn("lists 1 robots.txt fetches but no robots.txt record", env["warnings"][0])
+
+    def test_a_fetch_of_a_kind_other_than_robots_or_page_is_refused(self):
+        def edit(inp):
+            inp["partials"][0]["fetches"][1]["kind"] = "other"
+        code, env = self.merge(self.COMPLETE, edit)
+        self.assertEqual(code, 1)
+        self.assertIn("lists a fetch of kind 'other', not robots or page", env["warnings"][0])
+
+    def test_a_robots_fetch_of_another_url_than_the_robots_record_is_refused(self):
+        def edit(inp):
+            inp["partials"][0]["fetches"][0]["url"] = "https://docs.example.com/other.txt"
+        code, env = self.merge(self.COMPLETE, edit)
+        self.assertEqual(code, 1)
+        self.assertIn("robots.txt fetch of https://docs.example.com/other.txt, not of https://docs.example.com/robots.txt",
+                      env["warnings"][0])
+
+    def test_a_robots_fetch_with_another_status_than_the_robots_record_is_refused(self):
+        def edit(inp):
+            inp["partials"][0]["fetches"][0]["httpStatus"] = 404
+        code, env = self.merge(self.COMPLETE, edit)
+        self.assertEqual(code, 1)
+        self.assertIn("robots.txt fetch with status 404 but a robots.txt record with status 200", env["warnings"][0])
+
+    def test_capped_robots_redirect_merges(self):
+        req = case("merge.json", self.COMPLETE)
+        inp = req["input"]
+        unit = inp["plan"]["units"][0]
+        unit["budget"]["requests"] = 2
+        exchanges = {
+            "https://docs.example.com/robots.txt": [{"status": 301, "headers": {"location": "/robots2.txt"}, "body": ""}],
+            "https://docs.example.com/robots2.txt": [{"status": 302, "headers": {"location": "/robots3.txt"}, "body": ""}],
+        }
+        part, _ = plugin.run_unit(unit, {"replay": {"start": START, "exchanges": exchanges}}, CAPS)
+        inp["partials"][0] = part
+        code, env = call(req)
+        self.assertEqual(code, 0, env["warnings"])
+        self.assertEqual(part["notReached"], ["rule.example.a"])
+        self.assertIn("aborted", env["data"])
+        self.assertEqual(part["robots"]["verdict"], "unreachable")
+        self.assertEqual(part["requests"], 1)
+        self.assertEqual(part["fetches"][0]["redirects"], ["https://docs.example.com/robots2.txt"])
+        self.assertNotIn("httpStatus", part["fetches"][0])
+
+    def test_unreachable_robots_without_a_recordable_status_merges(self):
+        for response in ({"status": 301, "headers": {"location": "https://unlisted.example.org/"}, "body": ""},
+                         {"status": 200, "body": "x" * 1025}):
+            req = case("merge.json", self.COMPLETE)
+            inp = req["input"]
+            unit = inp["plan"]["units"][0]
+            unit["host"]["maxBytes"] = 1024
+            exchanges = {"https://docs.example.com/robots.txt": [response]}
+            part, _ = plugin.run_unit(unit, {"replay": {"start": START, "exchanges": exchanges}}, CAPS)
+            inp["partials"][0] = part
+            code, env = call(req)
+            self.assertEqual(code, 0, env["warnings"])
+            self.assertIn("aborted", env["data"])
+            self.assertEqual(part["robots"]["verdict"], "unreachable")
+
+    def test_missing_robots_status_refuses_503(self):
+        def edit(inp):
+            part = inp["partials"][0]
+            part["robots"]["verdict"] = "allowed"
+            del part["robots"]["httpStatus"]
+            part["fetches"][0]["httpStatus"] = 503
+        code, env = self.merge(self.COMPLETE, edit)
+        self.assertEqual(code, 1)
+        self.assertIn("robots.txt fetch with status 503 but a robots.txt record with status None", env["warnings"][0])
 
     def test_a_disallowed_robots_record_aborts_even_without_an_aborted_field(self):
         def edit(inp):
@@ -307,7 +417,7 @@ class Merge(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("never read robots.txt", env["warnings"][0])
         def nothing_read(inp):
-            inp["partials"][0].update(robots=None, results=[], requests=0, notReached=["rule.example.a"])
+            inp["partials"][0].update(robots=None, results=[], requests=0, fetches=[], notReached=["rule.example.a"])
         self.assertEqual(self.merge(self.COMPLETE, nothing_read)[0], 0)
 
     def test_two_results_for_one_fact_are_refused(self):

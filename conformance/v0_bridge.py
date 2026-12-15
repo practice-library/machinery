@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Serves a contract v0 plugin executable as a contract v1alpha1 service, in Connect unary JSON over HTTP, so
+"""Serves a contract v0 plugin executable as a contract v1alpha2 service, in Connect unary JSON over HTTP, so
 the Connect fixtures can run against today's plugin until it runs on a generated runtime (plan #17, PR 5).
 Standard library only; it binds to 127.0.0.1 and prints its base URL as its first line.
 
   python3 conformance/v0_bridge.py --plugin /abs/path/to/plugin [--port 0]
 
 Per call it does what a runtime's transport does, and nothing the plugin should do itself:
-  - only POST /machinery.plugin.v1alpha1.PluginService/<Call> with Content-Type application/json; any other
+  - only POST /machinery.plugin.v1alpha2.PluginService/<Call> with Content-Type application/json; any other
     path is 404 (which Connect clients read as unimplemented), another content type 415;
   - the body must be strict JSON (UTF-8, no duplicate key, no NaN, no lone surrogate) and an object with only
     the call's fields (caps, network on RunUnit and Run, input on all but Describe); otherwise
@@ -17,7 +17,7 @@ Per call it does what a runtime's transport does, and nothing the plugin should 
     (deadline_exceeded);
   - exit 0 is HTTP 200 with the envelope, integral numbers written as integers as a proto runtime writes
     them; Describe's protocol, contracts and schema $ids are rewritten to
-    the v1alpha1 package and schemas, which the bridge, not the v0 plugin, knows;
+    the v1alpha2 package and schemas, which the bridge, not the v0 plugin, knows;
   - any other exit is a Connect error: 1 failed_precondition (resource_exhausted when the warning says the
     answer is larger than outputBytes), 2 invalid_argument, 3 unimplemented, 75 unavailable; its message is
     the warnings joined by "; ", and it carries the envelope as a Failure detail. A plugin that wrote no
@@ -37,7 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import failure  # noqa: E402
 
-PACKAGE = "machinery.plugin.v1alpha1"
+PACKAGE = "machinery.plugin.v1alpha2"
 PREFIX = f"/{PACKAGE}.PluginService/"
 FIELDS = {"Describe": {"caps"}, "Plan": {"caps", "input"}, "RunUnit": {"caps", "network", "input"},
           "Merge": {"caps", "input"}, "Run": {"caps", "network", "input"}}
@@ -76,7 +76,7 @@ def integers(value):
 
 
 def v0_network(network):
-    """A v1alpha1 network in v0's form. Proto cannot tell an empty hosts or exchanges from a missing one, so
+    """A v1alpha2 network in v0's form. Proto cannot tell an empty hosts or exchanges from a missing one, so
     {} and {"hosts": []} are no connection, replay goes with an empty hosts, and exchanges may be left out;
     v0 wants exactly one of hosts and replay, and exchanges always. A listed host with replay is left as it is,
     for the plugin to refuse."""
@@ -92,7 +92,7 @@ def v0_network(network):
 
 def v1(value):
     if isinstance(value, str):
-        return value.replace("/contract/v0/", "/contract/v1alpha1/")
+        return value.replace("/contract/v0/", "/contract/v1alpha2/")
     if isinstance(value, list):
         return [v1(v) for v in value]
     if isinstance(value, dict):

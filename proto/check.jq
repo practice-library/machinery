@@ -1,4 +1,5 @@
-# Checks a buf image (buf build --exclude-imports -o image.json) of machinery.plugin.v1alpha1:
+# Checks a buf image (buf build --exclude-imports -o image.json) of the package given as --arg pkg
+# (machinery.plugin.v1alpha1 or machinery.plugin.v1alpha2):
 # - the service has exactly the calls Describe, Plan, RunUnit, Merge and Run, each with <Call>Request and
 #   <Call>Response;
 # - every response, and the Failure detail, is exactly the shared reply format (envelope.schema.json): the
@@ -9,7 +10,7 @@
 #   and NotRead are exactly their fields, and the package has no other message.
 # Prints each finding and exits 1 when there is one, or when the package or its calls are not found at all.
 def sig: [.field[] | "\(.number) \(.name) \(.label) \(.type) \(.typeName // "") \(.proto3Optional // false)"];
-"machinery.plugin.v1alpha1" as $pkg
+$ARGS.named.pkg as $pkg
 | [.file[] | select(.package == $pkg)] as $files
 | [
     "1 ok LABEL_OPTIONAL TYPE_BOOL  false",
@@ -56,6 +57,6 @@ def sig: [.field[] | "\(.number) \(.name) \(.label) \(.type) \(.typeName // "") 
         then "\($n): \(.inputType) is not exactly its fields \($requests[$n] // [] | map(split(" ")[1]))" else empty end))
   ] as $findings
 | if ($findings | length) > 0
-  then ($findings | map("::error file=proto/machinery/plugin/v1alpha1/plugin.proto::\(.)") | join("\n")) + "\n" | halt_error(1)
+  then ($findings | map("::error file=proto/machinery/plugin/\(($pkg | split(".") | last))/plugin.proto::\(.)") | join("\n")) + "\n" | halt_error(1)
   else "the five calls; each request, Caps, Network, Replay and NotRead exactly their fields; every reply and Failure exactly the envelope"
   end

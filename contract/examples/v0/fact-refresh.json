@@ -652,6 +652,24 @@
       "unit": "host:docs.example.com",
       "shardKey": "docs.example.com",
       "requests": 2,
+      "fetches": [
+       {
+        "url": "https://docs.example.com/robots.txt",
+        "kind": "robots",
+        "bytes": 40,
+        "redirects": [],
+        "startedAt": "2026-10-31T12:00:01Z",
+        "httpStatus": 200
+       },
+       {
+        "url": "https://docs.example.com/a",
+        "kind": "page",
+        "bytes": 100,
+        "redirects": [],
+        "startedAt": "2026-10-31T12:00:03Z",
+        "httpStatus": 200
+       }
+      ],
       "robots": {
        "host": "docs.example.com",
        "fetchedAt": "2026-10-31T12:00:01Z",
@@ -678,6 +696,7 @@
       "unit": "host:docs.example.com",
       "shardKey": "docs.example.com",
       "requests": 0,
+      "fetches": [],
       "robots": null,
       "results": [],
       "notReached": [
@@ -691,6 +710,16 @@
       "unit": "host:docs.example.com",
       "shardKey": "docs.example.com",
       "requests": 1,
+      "fetches": [
+       {
+        "url": "https://docs.example.com/robots.txt",
+        "kind": "robots",
+        "bytes": 40,
+        "redirects": [],
+        "startedAt": "2026-10-31T12:00:01Z",
+        "httpStatus": 200
+       }
+      ],
       "robots": {
        "host": "docs.example.com",
        "fetchedAt": "2026-10-31T12:00:01Z",
@@ -737,6 +766,24 @@
       "unit": "host:docs.example.com",
       "shardKey": "docs.example.com",
       "requests": 2,
+      "fetches": [
+       {
+        "url": "https://docs.example.com/robots.txt",
+        "kind": "robots",
+        "bytes": 40,
+        "redirects": [],
+        "startedAt": "2026-10-31T12:00:01Z",
+        "httpStatus": 200
+       },
+       {
+        "url": "https://docs.example.com/a",
+        "kind": "page",
+        "bytes": 100,
+        "redirects": [],
+        "startedAt": "2026-10-31T12:00:03Z",
+        "httpStatus": 200
+       }
+      ],
       "robots": {
        "host": "docs.example.com",
        "fetchedAt": "2026-10-31T12:00:01Z",
@@ -766,6 +813,24 @@
       "unit": "host:docs.example.com",
       "shardKey": "docs.example.com",
       "requests": 2,
+      "fetches": [
+       {
+        "url": "https://docs.example.com/robots.txt",
+        "kind": "robots",
+        "bytes": 40,
+        "redirects": [],
+        "startedAt": "2026-10-31T12:00:01Z",
+        "httpStatus": 200
+       },
+       {
+        "url": "https://docs.example.com/a",
+        "kind": "page",
+        "bytes": 100,
+        "redirects": [],
+        "startedAt": "2026-10-31T12:00:03Z",
+        "httpStatus": 200
+       }
+      ],
       "robots": {
        "host": "docs.example.com",
        "fetchedAt": "2026-10-31T12:00:01Z",
@@ -795,6 +860,24 @@
       "unit": "host:docs.example.com",
       "shardKey": "docs.example.com",
       "requests": 201,
+      "fetches": [
+       {
+        "url": "https://docs.example.com/robots.txt",
+        "kind": "robots",
+        "bytes": 40,
+        "redirects": [],
+        "startedAt": "2026-10-31T12:00:01Z",
+        "httpStatus": 200
+       },
+       {
+        "url": "https://docs.example.com/a",
+        "kind": "page",
+        "bytes": 100,
+        "redirects": [],
+        "startedAt": "2026-10-31T12:00:03Z",
+        "httpStatus": 200
+       }
+      ],
       "robots": {
        "host": "docs.example.com",
        "fetchedAt": "2026-10-31T12:00:01Z",
@@ -821,6 +904,16 @@
       "unit": "host:docs.example.com",
       "shardKey": "docs.example.com",
       "requests": 2,
+      "fetches": [
+       {
+        "url": "https://docs.example.com/robots.txt",
+        "kind": "robots",
+        "bytes": 40,
+        "redirects": [],
+        "startedAt": "2026-10-31T12:00:01Z",
+        "httpStatus": 429
+       }
+      ],
       "robots": {
        "host": "docs.example.com",
        "fetchedAt": "2026-10-31T12:00:01Z",
@@ -839,9 +932,53 @@
       "unit": "host:docs.example.com",
       "shardKey": "docs.example.com",
       "requests": 2,
+      "fetches": [
+       {
+        "url": "https://docs.example.com/robots.txt",
+        "kind": "robots",
+        "bytes": 40,
+        "redirects": [],
+        "startedAt": "2026-02-31T12:00:01Z",
+        "httpStatus": 200
+       },
+       {
+        "url": "https://docs.example.com/a",
+        "kind": "page",
+        "bytes": 100,
+        "redirects": [],
+        "startedAt": "2026-10-31T12:00:03Z",
+        "httpStatus": 200
+       }
+      ],
       "robots": {
        "host": "docs.example.com",
        "fetchedAt": "2026-02-31T12:00:01Z",
+       "httpStatus": 200,
+       "verdict": "allowed"
+      },
+      "results": [
+       {
+        "node": "rule.example.a",
+        "source": "https://docs.example.com/a",
+        "fetchedAt": "2026-10-31T12:00:03Z",
+        "outcome": "unchanged",
+        "finalUrl": "https://docs.example.com/a",
+        "httpStatus": 200,
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+       }
+      ],
+      "notReached": []
+     }
+    },
+    {
+     "name": "no fetches",
+     "instance": {
+      "unit": "host:docs.example.com",
+      "shardKey": "docs.example.com",
+      "requests": 2,
+      "robots": {
+       "host": "docs.example.com",
+       "fetchedAt": "2026-10-31T12:00:01Z",
        "httpStatus": 200,
        "verdict": "allowed"
       },
@@ -941,6 +1078,24 @@
        "finishedAt": "2026-10-31T12:00:03Z"
       },
       "requests": 2,
+      "fetches": [
+       {
+        "url": "https://docs.example.com/robots.txt",
+        "kind": "robots",
+        "bytes": 40,
+        "redirects": [],
+        "startedAt": "2026-10-31T12:00:01Z",
+        "httpStatus": 200
+       },
+       {
+        "url": "https://docs.example.com/a",
+        "kind": "page",
+        "bytes": 100,
+        "redirects": [],
+        "startedAt": "2026-10-31T12:00:03Z",
+        "httpStatus": 200
+       }
+      ],
       "robots": [
        {
         "host": "docs.example.com",
@@ -977,6 +1132,16 @@
        "finishedAt": "2026-10-31T12:00:03Z"
       },
       "requests": 2,
+      "fetches": [
+       {
+        "url": "https://docs.example.com/robots.txt",
+        "kind": "robots",
+        "bytes": 40,
+        "redirects": [],
+        "startedAt": "2026-10-31T12:00:01Z",
+        "httpStatus": 200
+       }
+      ],
       "robots": [
        {
         "host": "docs.example.com",

@@ -136,6 +136,36 @@ class OnlyListedHosts(unittest.TestCase):
         self.assertEqual(r["finalUrl"], "https://docs.example.com/v2/limits")
         self.assertTrue(r["reason"].startswith("quote-moved:"))
 
+    def test_a_redirect_is_one_fetch_with_its_hops_listed_and_requests_is_the_count_of_fetches(self):
+        rec = exchanges()
+        rec["https://docs.example.com/limits"] = [{"status": 301, "headers": {"location": "/v2/limits"}}]
+        rec["https://docs.example.com/v2/limits"] = [{"status": 200, "headers": {"content-type": "text/html"}, "file": "limits.html"}]
+        report, t, _ = run(recorded=rec)
+        fetch = [f for f in report["fetches"] if f["url"] == "https://docs.example.com/limits"]
+        self.assertEqual(len(fetch), 1)
+        self.assertEqual((fetch[0]["kind"], fetch[0]["httpStatus"], fetch[0]["redirects"]),
+                         ("page", 200, ["https://docs.example.com/v2/limits"]))
+        self.assertNotIn("https://docs.example.com/v2/limits", [f["url"] for f in report["fetches"]])
+        self.assertEqual(report["requests"], len(report["fetches"]))
+        self.assertEqual(len(t.calls), report["requests"] + 1)  # the hop is a request on the wire, not a fetch
+
+    def test_a_hop_that_got_no_response_leaves_the_fetch_without_a_status(self):
+        rec = exchanges()
+        rec["https://docs.example.com/limits"] = [{"status": 301, "headers": {"location": "/v2/limits"}}]
+        rec["https://docs.example.com/v2/limits"] = [{"error": "timed out"}]
+        report, _, _ = run(recorded=rec)
+        fetch = [f for f in report["fetches"] if f["url"] == "https://docs.example.com/limits"][0]
+        self.assertEqual(fetch["redirects"], ["https://docs.example.com/v2/limits"])
+        self.assertNotIn("httpStatus", fetch)
+
+    def test_a_request_that_got_no_response_has_no_http_status(self):
+        rec = exchanges()
+        rec["https://docs.example.com/limits"] = [{"error": "timed out"}]
+        report, _, _ = run(recorded=rec)
+        fetch = [f for f in report["fetches"] if f["url"] == "https://docs.example.com/limits"][0]
+        self.assertNotIn("httpStatus", fetch)
+        self.assertEqual(fetch["bytes"], 0)
+
 
 class RobotsFirst(unittest.TestCase):
     def test_robots_is_read_before_any_page(self):
@@ -167,6 +197,7 @@ class RobotsFirst(unittest.TestCase):
         self.assertTrue(all(u.endswith("/robots.txt") for u in t.urls()))
         self.assertIn("aborted", report)
         self.assertEqual(report["robots"][0]["verdict"], "unreachable")
+        self.assertEqual(report["robots"][0]["httpStatus"], 500)
 
     def test_network_error_on_robots_aborts(self):
         rec = exchanges()
@@ -371,6 +402,8 @@ class Hardening(unittest.TestCase):
         self.assertNotIn("https://evil.example.net/robots.txt", t.urls())
         self.assertIn("aborted", report)
         self.assertEqual(report["robots"][0]["verdict"], "unreachable")
+        self.assertNotIn("httpStatus", report["robots"][0])  # an unreachable record may carry only 429 or a 5xx
+        self.assertEqual(report["fetches"][0]["httpStatus"], 301)  # the fetch keeps what the host answered
 
     def test_a_robots_txt_redirect_on_the_same_host_is_followed(self):
         rec = exchanges()
@@ -410,6 +443,7 @@ class Safety(unittest.TestCase):
         self.assertTrue(all(u.endswith("/robots.txt") for u in t.urls()))
         self.assertIn("aborted", report)
         self.assertEqual(report["robots"][0]["verdict"], "unreachable")
+        self.assertNotIn("httpStatus", report["robots"][0])
         self.assertIn("maxBytes", report["aborted"]["reason"])
 
     def test_a_source_with_a_port_or_userinfo_is_blocked_and_kept_out_of_the_report(self):

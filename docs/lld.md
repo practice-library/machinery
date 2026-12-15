@@ -10,12 +10,13 @@ Status: **signed by the founder on 2026-11-02**, with docs/hld.md. This version 
 | `proto/check.jq` | Checks that the proto's messages and fields match the v1alpha1 schemas exactly | exists. Nested messages aren't compared (#24) |
 | `buf.yaml`, `buf.gen.yaml` | buf lint, format and generate config. Local generators only, no registry | exists |
 | `contract/v0/` | Contract v0: JSON Schema 2020-12 for the stdin/stdout process boundary | exists (#7). Retired by #17 PR 8 once nothing calls it |
-| `contract/v1alpha1/` | The data documents of v1alpha1: `request`, `envelope`, `describe`, `fact-refresh` | exists (#23) |
+| `contract/v1alpha1/` | The data documents of v1alpha1: `request`, `envelope`, `describe`, `fact-refresh` | exists (#23). Not changed since v1alpha1.0's baseline |
+| `proto/machinery/plugin/v1alpha2/`, `contract/v1alpha2/`, `contract/examples/v1alpha2/`, `gen/go/machinery/plugin/v1alpha2/`, `gen/python/src/machinery/plugin/v1alpha2/`, `conformance/connect/v1alpha2/fixtures/` | Package `machinery.plugin.v1alpha2`: v1alpha1 with `fetches` required in the fact-refresh `partial` (§2.3: an incompatible change is a new package) | exists |
 | `contract/examples/`, `contract/check_examples.py` | Valid and invalid examples for each schema, run in CI | exists. No v1alpha1 invalid example yet (#44) |
 | `contract/pins.json` | The one data row pinning the refresh-report schema to a practice-library/.github release (tag and commit) | exists. Can fall behind the workflow pins (#14) |
 | `conformance/` | The black-box suite: v0 cases over stdin (`run.py`), Connect JSON fixtures over HTTP (`connect/`, `connect_run.py`), the v0 bridge, the carry-over check and `quote-one-line.json` | exists (#7, #25, #26, #33, #34) |
 | `gen/go/` | Go module `github.com/practice-library/machinery/gen/go`, generated, tagged `gen/go/vX.Y.Z` | exists (#30), released as gen v0.1.0 |
-| `gen/python/` | The Python package `machinery.plugin.v1alpha1`, generated, and a reproducible wheel builder | exists (#30) |
+| `gen/python/` | The Python packages `machinery.plugin.v1alpha1` and `machinery.plugin.v1alpha2`, generated, and a reproducible wheel builder | exists (#30) |
 | `gen/VERSION` | The version of both generated artefacts (0.1.0) | exists |
 | `lib/js/quote-one-line.mjs` | A dependency-free JavaScript helper, vendored by consumers by commit and sha256 | exists (#34). Raises a language question: see docs/languages.md |
 | `factrefresh/`, `bin/fact-refresh`, `bin/fact-refresh-plugin` | The fact-refresh job: the refresher, the opener and the v0 plugin | exists. Its home after #17 PR 5 is open point A |
@@ -91,7 +92,7 @@ Today the contract names one binding: Connect JSON over HTTP/1.1 on 127.0.0.1. D
 - **Unit tests** (`tests/test_*.py`) for the refresher, opener, plugin, runner, HTTP and text.
 - **Mutation guards** (`tests/guards.py`). Each runner check and safety rule is mutated, and the suite must fail.
 - **v0 conformance:** 63 cases, which `bin/fact-refresh-plugin` passes. A naive tag-stripping plugin fails 13 of them; that's the canary.
-- **v1alpha1 conformance:** Connect JSON fixtures carried from v0, with a carry-over check that every v0 case has a v1alpha1 twin. The Describe fixtures name an expected **subset**: `connect_run.py` checks the whole answer against `describe.schema.json` separately, so a plugin can't leave out `name` or `version`. A consumer that needs a complete Describe response to build a stand-in plugin uses `contract/examples/v1alpha1/describe.json`, not the fixture.
+- **v1alpha2 conformance:** the fixtures in `conformance/connect/v1alpha2/fixtures/` (this repository's plugin serves that package; `conformance/connect/` as released stays v1alpha1's). Connect JSON fixtures carried from v0, with a carry-over check that every v0 case has a v1alpha2 twin. The Describe fixtures name an expected **subset**: `connect_run.py` checks the whole answer against `describe.schema.json` separately, so a plugin can't leave out `name` or `version`. A consumer that needs a complete Describe response to build a stand-in plugin uses `contract/examples/v1alpha2/describe.json`, not the fixture.
 - **What conformance can't prove:** that a plugin reads no files, environment or secrets and opens no unlisted connection. Those are properties of the caller's CI job.
 - **Requirement tables as data:** `conformance/quote-one-line.json`. Any language's twin of a helper is checked against the same table.
 - **Runtime fixtures in `conformance/runtime/`** (planned for `contract/v1alpha1.1`). They're moved from machinery-python's 56 at 233800c, and machinery owns them from then on. machinery-python and machinery-go pin them by contract tag. They test a runtime (strict JSON, the rules proto can't state, caps, deadline, Failure shrinking, the code/HTTP table), apart from `conformance/connect/`, which tests the fact-refresh job.

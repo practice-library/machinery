@@ -34,7 +34,7 @@ class RuntimeFixtures(unittest.TestCase):
 
     def test_each_file_names_its_call(self):
         for name, group in groups():
-            self.assertEqual(group["procedure"], f"{connect_run.PACKAGE}.PluginService/{CALLS[name]}", name)
+            self.assertEqual(group["procedure"], f"machinery.plugin.v1alpha1.PluginService/{CALLS[name]}", name)
 
     def test_every_case_is_one_the_runner_can_run(self):
         codes = set(connect_run.HTTP_STATUS) | {"ok"}
