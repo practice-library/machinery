@@ -3,8 +3,9 @@
 # protobuf-py-ext is native: the hashes cover the CPython abi3 wheels for linux x86_64 (CI) and macOS arm64.
 protoc-gen-py==0.7.0 \
     --hash=sha256:37d651bd70d4384c73818aa06cc6496406eff3811b31f0efa69787ad7f1f3d2e
-protoc-gen-connectrpc==0.13.0 \
-    --hash=sha256:a1224a25fc4d73e7910cb29b9d76c8acf42b922b45e7f74bfd069f1a15f55558
+protoc-gen-connectrpc==0.14.0 \
+    --hash=sha256:59f01898dbe0d4b1e540242d6bc84fdfeb6cdd8e07a4fe286e45dff1b2f3db5c \
+    --hash=sha256:7c727f15f69040e54b30c03dc59d3a46c44ed37bcc48fe3197faf9333bc975f2
 protobuf-py==0.7.0 \
     --hash=sha256:215c7083946cbe484f1734ba47bfc04913c1b8aa0ad3f0dc36d81da50d6e7fab
 protobuf-py-pure==0.7.0 \
