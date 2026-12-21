@@ -1,8 +1,8 @@
 # Installed with: python3 -m pip install --require-hashes --only-binary :all: -r requirements.txt
 # pypdf reads the text of a source page whose host has format pdf. Pure Python: no system package.
-pypdf==7.4.0 \
-    --hash=sha256:3a424a03c8eb7fee05a7224b74db97f117b2fadb1627bfdee0cf5b27561492e9 \
-    --hash=sha256:dc7965d25055a11ede1fc1ea5c2a737505c46eb747f702f45b2c696eeaa524ec
+pypdf==7.4.1 \
+    --hash=sha256:0704ea479dc0c794e559dfc90fa0855abf13b92dc3a8c67ceef09b77b822391a \
+    --hash=sha256:b4bea2fabd23f45eb2857fa96260314b8303e65d9d2e616b73f7ab81147724b8
 # pypdf needs typing_extensions on Python before 3.11 only; pinned here so --require-hashes installs there too.
 typing_extensions==4.16.0 ; python_version < "3.11" \
     --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
