@@ -19,6 +19,7 @@ from urllib.parse import urlsplit
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Tuple
 
+from .json_decode import _no_constant, _no_duplicate_keys
 from .graphs import Host, Policy
 from .http import Response, TransportError, UrllibTransport
 from .refresh import DEFAULT_PACE_SECONDS, Refresher, plain_url, stamp
@@ -361,17 +362,6 @@ def check_network(network) -> None:
                 raise bad(f"a recorded body for {url[:120]} must be a string")
             if "headers" in a and not (isinstance(a["headers"], dict) and all(isinstance(v, str) for v in a["headers"].values())):
                 raise bad(f"recorded headers for {url[:120]} must map names to strings")
-
-
-def _no_duplicate_keys(pairs):
-    keys = [k for k, _ in pairs]
-    if len(set(keys)) != len(keys):
-        raise ValueError(f"a JSON object has the key {sorted(k for k in keys if keys.count(k) > 1)[0][:40]!r} twice")
-    return dict(pairs)
-
-
-def _no_constant(name):
-    raise ValueError(f"{name} is not JSON")
 
 
 def parse(raw) -> object:
