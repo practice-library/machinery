@@ -19,22 +19,30 @@ def cmd_refresh(a: argparse.Namespace) -> int:
                                         text=True, check=True).stdout.strip()
     policy = load_policy(a.graphs)
     refresher = Refresher(policy, UrllibTransport(), pace=a.pace, ignore_interval=a.ignore_interval)
-    notes = []
+    notes, unread = [], []
     lines = ["| Graph | Requests | unchanged | changed | unreadable | Aborted |", "|---|---|---|---|---|---|"]
     if a.ignore_interval:
         # the refresh-report schema has no place for run options, so the run says it here
         lines = ["Run option: `--ignore-interval`: every fact was due, whatever minIntervalDays.", ""] + lines
     for graph in a.graph or find_graphs(a.graphs):
         report = refresher.refresh_graph(a.graphs, graph, commit, a.run_id, a.run_url)
-        path = os.path.join(a.out, graph + ".json")
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+        if report["robots"]:
+            path = os.path.join(a.out, graph + ".json")
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+        else:
+            # No host was read: nothing was due, or the run-wide cap was spent on the graphs before it. The
+            # schema refuses a report with no robots record, and one refused report stops the upload of all.
+            unread.append(f"- {graph}")
+            notes += [f"- {graph} `{r['node']}`: {r['reason']}" for r in report["results"]]
         count = {k: sum(1 for r in report["results"] if r["outcome"] == k) for k in ("unchanged", "changed", "unreadable")}
         for g, node, why in refresher.skipped:
             notes.append(f"- {g} `{node}`: {why}")
         lines.append(f"| {graph} | {report['requests']} | {count['unchanged']} | {count['changed']} | "
                      f"{count['unreadable']} | {report.get('aborted', {}).get('reason', '')} |")
+    if unread:
+        lines += ["", "No report, because no host was read (nothing due, or the run-wide cap was spent):", *unread]
     if notes:
         lines += ["", "Left out of the reports:", *notes]
     print("\n".join(lines))
