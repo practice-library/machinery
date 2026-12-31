@@ -8,9 +8,12 @@ in a page's text; it is matched as a sequence of cells against the rows of the p
 from __future__ import annotations
 
 import io
+import json
 import re
 from html.parser import HTMLParser
 from typing import Dict, List, Optional, Union
+
+from .json_decode import _no_constant, _no_duplicate_keys
 
 _SKIP = {"script", "style", "noscript", "template", "svg", "head"}
 _BLOCK = {
@@ -124,6 +127,27 @@ def page_text(body: str, fmt: str) -> str:
         parser.close()
         body = "".join(parser.out)
     return normalise(body)
+
+
+def json_strings(body: str) -> List[str]:
+    """Decoded JSON string values, kept separate so a quote cannot span two values.
+
+    The original page text remains searchable for quotes recorded against the raw response.
+    """
+    try:
+        pending = [json.loads(body, object_pairs_hook=_no_duplicate_keys, parse_constant=_no_constant)]
+    except (ValueError, RecursionError):
+        raise Unreadable("unreadable: cannot read JSON source")
+    strings: List[str] = []
+    while pending:
+        value = pending.pop()
+        if isinstance(value, str):
+            strings.append(normalise(value))
+        elif isinstance(value, dict):
+            pending.extend(value.values())
+        elif isinstance(value, list):
+            pending.extend(value)
+    return strings
 
 
 def page_rows(body: str, fmt: str) -> List[List[str]]:

@@ -27,7 +27,7 @@ from urllib.parse import urljoin, urlsplit
 from . import robots as robotstxt
 from .graphs import Host, Policy, load_nodes
 from .http import Response, TransportError
-from .text import PDF_MIME, Unreadable, has_cells, has_quote, page_rows, page_text, pdf_text, quote_form, quote_is_empty
+from .text import PDF_MIME, Unreadable, has_cells, has_quote, json_strings, page_rows, page_text, pdf_text, quote_form, quote_is_empty
 
 REDIRECTS = (301, 302, 303, 307, 308)
 MAX_HOPS = 5
@@ -73,6 +73,7 @@ class Page:
     rows: Optional[List[List[str]]] = field(default_factory=list)  # its tables' rows, for a quote stored as cells; None for a PDF
     reason: Optional[str] = None  # why it could not be read
     retry_after: Optional[int] = None
+    json_texts: List[str] = field(default_factory=list)  # decoded string values, searched separately
 
 
 class Refresher:
@@ -262,8 +263,12 @@ class Refresher:
                 body = resp.body.decode(m.group(1) if m else "utf-8", "replace")
             except LookupError:
                 body = resp.body.decode("utf-8", "replace")
+            try:
+                values = json_strings(body) if host.format == "json" else []
+            except Unreadable as err:
+                return Page(at, status=resp.status, final_url=url, reason=str(err))
             return Page(at, status=resp.status, final_url=url, text=page_text(body, host.format),
-                        rows=page_rows(body, host.format))
+                        rows=page_rows(body, host.format), json_texts=values)
         return Page(stamp(self.clock.now()), reason=f"unreachable: more than {MAX_HOPS} redirects")
 
     # -- one graph ---------------------------------------------------------------------------------------
@@ -398,7 +403,8 @@ class Refresher:
             r["outcome"] = "unreadable"
             r["reason"] = "unreadable: a quote stored as table cells cannot be matched in a PDF's text"
             return r
-        if has_cells(page.rows, cells) if cells is not None else has_quote(page.text, quote["text"]):
+        if has_cells(page.rows, cells) if cells is not None else (
+                has_quote(page.text, quote["text"]) or any(has_quote(text, quote["text"]) for text in page.json_texts)):
             r["outcome"] = "unchanged"
             if page.final_url != node["source"]:
                 r["reason"] = f"quote-moved: the source redirects to {page.final_url}; the quote is there"[:300]
