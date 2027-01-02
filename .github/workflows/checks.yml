@@ -37,14 +37,14 @@ jobs:
 
   contract-schemas:
     # E16 source: git ls-remote practice-library/.github refs/tags/v4.0.1 gives this commit
-    uses: practice-library/.github/.github/workflows/schema-check.yml@b5c28bd3e0a52349aa0add203ebcff993a2a1c7d # v4.0.1
+    uses: practice-library/.github/.github/workflows/schema-check.yml@ede950666e689ab54418b4615ecf7011fefafc10 # v4.1.0
     with:
       mode: metaschema
       schema: contract/v0
 
   recorded-report:
     # E16 source: git ls-remote practice-library/.github refs/tags/v4.0.1 gives this commit
-    uses: practice-library/.github/.github/workflows/schema-check.yml@b5c28bd3e0a52349aa0add203ebcff993a2a1c7d # v4.0.1
+    uses: practice-library/.github/.github/workflows/schema-check.yml@ede950666e689ab54418b4615ecf7011fefafc10 # v4.1.0
     with:
       schema: tests/fixtures/graphs/spec/refresh-report/schema.json
       instances: tests/fixtures/expect/vendors-example.json
@@ -213,14 +213,14 @@ jobs:
 
   leak-scan:
     # E16 source: git ls-remote practice-library/.github refs/tags/v4.0.1 gives this commit
-    uses: practice-library/.github/.github/workflows/leak-scan.yml@b5c28bd3e0a52349aa0add203ebcff993a2a1c7d # v4.0.1
+    uses: practice-library/.github/.github/workflows/leak-scan.yml@ede950666e689ab54418b4615ecf7011fefafc10 # v4.1.0
 
   denylist:
     permissions:
       contents: read
       pull-requests: read
     # E16 source: git ls-remote practice-library/.github refs/tags/v4.0.1 gives this commit
-    uses: practice-library/.github/.github/workflows/guard.yml@b5c28bd3e0a52349aa0add203ebcff993a2a1c7d # v4.0.1
+    uses: practice-library/.github/.github/workflows/guard.yml@ede950666e689ab54418b4615ecf7011fefafc10 # v4.1.0
     with:
       guard: denylist
 
@@ -229,7 +229,7 @@ jobs:
       contents: read
       pull-requests: read
     # E16 source: git ls-remote practice-library/.github refs/tags/v4.0.1 gives this commit
-    uses: practice-library/.github/.github/workflows/guard.yml@b5c28bd3e0a52349aa0add203ebcff993a2a1c7d # v4.0.1
+    uses: practice-library/.github/.github/workflows/guard.yml@ede950666e689ab54418b4615ecf7011fefafc10 # v4.1.0
     with:
       guard: removed-paths
 
@@ -238,7 +238,7 @@ jobs:
       contents: read
       pull-requests: read
     # E16 source: git ls-remote practice-library/.github refs/tags/v4.0.1 gives this commit
-    uses: practice-library/.github/.github/workflows/guard.yml@b5c28bd3e0a52349aa0add203ebcff993a2a1c7d # v4.0.1
+    uses: practice-library/.github/.github/workflows/guard.yml@ede950666e689ab54418b4615ecf7011fefafc10 # v4.1.0
     with:
       guard: release-note
 
@@ -247,7 +247,7 @@ jobs:
       contents: read
       pull-requests: read
     # E16 source: git ls-remote practice-library/.github refs/tags/v4.0.1 gives this commit
-    uses: practice-library/.github/.github/workflows/guard.yml@b5c28bd3e0a52349aa0add203ebcff993a2a1c7d # v4.0.1
+    uses: practice-library/.github/.github/workflows/guard.yml@ede950666e689ab54418b4615ecf7011fefafc10 # v4.1.0
     with:
       guard: schema-loosening
 
@@ -255,6 +255,6 @@ jobs:
     if: always()
     needs: [unit, contract-schemas, recorded-report, conformance, proto, js, leak-scan, denylist, removed-paths, release-note, schema-loosening]
     # E16 source: git ls-remote practice-library/.github refs/tags/v4.0.1 gives this commit
-    uses: practice-library/.github/.github/workflows/gate.yml@b5c28bd3e0a52349aa0add203ebcff993a2a1c7d # v4.0.1
+    uses: practice-library/.github/.github/workflows/gate.yml@ede950666e689ab54418b4615ecf7011fefafc10 # v4.1.0
     with:
       needs: ${{ toJSON(needs) }}
